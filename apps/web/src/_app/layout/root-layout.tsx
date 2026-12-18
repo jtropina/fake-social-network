@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { ThemeToggle } from "@/features/theme-toggle";
+
 import { ThemeProvider } from "../theme/theme-provider";
 import "../styles/globals.css";
 
@@ -21,7 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${schibstedGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <div className="flex justify-end p-4">
+            <ThemeToggle />
+          </div>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
