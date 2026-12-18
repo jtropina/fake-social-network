@@ -1,0 +1,13 @@
+# Settings come from the container environment, never from the image.
+**/.env*
+**/node_modules
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/next-env.d.ts
+.git
+.husky
+.claude
+.local
+.idea
+**/.DS_Store
