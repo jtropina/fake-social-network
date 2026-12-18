@@ -1,0 +1,92 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "react-perf",
+    "nextjs",
+    "jsx-a11y",
+    "import",
+    "vitest",
+    "promise"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "settings": {
+    "next": {
+      "rootDir": "apps/web"
+    }
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": ["**/.next/**", "**/next-env.d.ts"],
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
+    "eslint/no-restricted-globals": [
+      "error",
+      {
+        "name": "fetch",
+        "message": "Call external services through an adapter in apps/web/src/shared/api."
+      }
+    ],
+    "eslint/no-restricted-properties": [
+      "error",
+      {
+        "object": "globalThis",
+        "property": "fetch",
+        "message": "Call external services through an adapter in apps/web/src/shared/api."
+      },
+      {
+        "object": "window",
+        "property": "fetch",
+        "message": "Call external services through an adapter in apps/web/src/shared/api."
+      },
+      {
+        "object": "self",
+        "property": "fetch",
+        "message": "Call external services through an adapter in apps/web/src/shared/api."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "apps/web/src/shared/api/**",
+        "apps/web/src/shared/lib/test/**"
+      ],
+      "rules": {
+        "eslint/no-restricted-globals": "off",
+        "eslint/no-restricted-properties": "off"
+      }
+    }
+  ]
+}

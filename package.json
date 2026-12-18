@@ -13,16 +13,20 @@
     "start": "pnpm --filter web start",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm --recursive run typecheck"
+    "typecheck": "pnpm --recursive run typecheck",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity=error"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.3"
   },
   "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
+    "*": "prettier --write --ignore-unknown",
+    "*.{ts,tsx,js,mjs,cjs}": "oxlint --deny-warnings --report-unused-disable-directives-severity=error"
   }
 }
