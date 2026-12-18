@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && cp -R public .next/standalone/apps/web/ && cp -R .next/static .next/standalone/apps/web/.next/",
+    "start": "node .next/standalone/apps/web/server.js",
     "typecheck": "next typegen && tsc --noEmit",
     "lint:fsd": "steiger ./src --fail-on-warnings",
     "test": "vitest run"
