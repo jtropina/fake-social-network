@@ -12,7 +12,8 @@
     "build": "pnpm --filter web build",
     "start": "pnpm --filter web start",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --recursive run typecheck"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
