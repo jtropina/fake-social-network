@@ -13,7 +13,20 @@
   --color-border-light: var(--color-stone-200);
   --color-border-strong: var(--color-stone-500);
   --color-accent: var(--color-orange-700);
+  --color-text-accent: var(--color-stone-50);
   --color-error: var(--color-red-700);
+}
+
+.dark {
+  --color-background-primary: var(--color-stone-950);
+  --color-background-secondary: var(--color-stone-900);
+  --color-text-primary: var(--color-stone-100);
+  --color-text-secondary: var(--color-stone-400);
+  --color-border-light: var(--color-stone-800);
+  --color-border-strong: var(--color-stone-500);
+  --color-accent: var(--color-orange-300);
+  --color-text-accent: var(--color-stone-950);
+  --color-error: var(--color-red-400);
 }
 
 body {
