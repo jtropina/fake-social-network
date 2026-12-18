@@ -2,11 +2,13 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint:fsd": "steiger ./src --fail-on-warnings"
   },
   "dependencies": {
     "next": "16.5.2",
@@ -14,10 +16,12 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@feature-sliced/steiger-plugin": "0.8.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "steiger": "0.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2"
   }
