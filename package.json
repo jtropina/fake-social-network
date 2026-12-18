@@ -8,6 +8,9 @@
   },
   "scripts": {
     "prepare": "husky",
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
