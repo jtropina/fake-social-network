@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+
+export function ErrorPage({
+  code,
+  title,
+  text,
+  actions,
+}: {
+  code: number;
+  title: string;
+  text: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-24 gap-y-12">
+        <p
+          className={
+            "text-8xl leading-none font-extrabold tracking-tighter text-accent"
+          }
+        >
+          {code}
+        </p>
+      </div>
+      <h1 className="mt-16 text-heading-primary text-balance">{title}</h1>
+      <p className="mt-8 max-w-[52ch] text-lg text-text-secondary">{text}</p>
+      {actions && <div className="mt-32 flex flex-wrap gap-12">{actions}</div>}
+    </div>
+  );
+}
