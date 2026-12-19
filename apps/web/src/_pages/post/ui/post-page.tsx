@@ -1,4 +1,6 @@
 import { PageContainer } from "@/shared/ui/page-container";
+import { CommentList } from "@/widgets/comment-list";
+import { MOCK_COMMENTS } from "../model/mock-comments";
 import { MOCK_POST, MOCK_POST_AUTHOR } from "../model/mock-post";
 import { PostHeader } from "./post-header";
 import { type PostTabId, PostTabs } from "./post-tabs";
@@ -16,7 +18,8 @@ export function PostPage({ defaultTab }: { defaultTab: PostTabId }) {
           postPanel={
             <p className="max-w-[62ch] whitespace-pre-line">{MOCK_POST.body}</p>
           }
-          commentsPanel={null}
+          commentsPanel={<CommentList comments={MOCK_COMMENTS} />}
+          commentCount={MOCK_COMMENTS.length}
         />
       </article>
     </PageContainer>

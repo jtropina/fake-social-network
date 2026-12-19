@@ -1,4 +1,7 @@
 export const commentListStrings = {
+  heading: "Comments",
+  emptyTitle: "No comments yet",
+  emptyText: "Be the first to comment.",
   deleteLabel: "Delete comment",
-  deleteError: "Couldn't delete the comment. Try again.",
+  deleteUnavailable: "Deleting comments isn't available yet",
 } as const;
