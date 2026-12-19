@@ -2,6 +2,7 @@
 
 import {
   type ComponentProps,
+  type KeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -17,6 +18,42 @@ function focusPostTitle(list: HTMLUListElement | null, index: number) {
   list?.children[index]
     ?.querySelector<HTMLElement>(POST_TITLE_LINK_SELECTOR)
     ?.focus();
+}
+
+// Index of the post to focus, undefined for other keys
+function getPostIndexByKey(key: string, index: number, lastIndex: number) {
+  switch (key) {
+    case "ArrowDown":
+      return Math.min(index + 1, lastIndex);
+    case "ArrowUp":
+      return Math.max(index - 1, 0);
+    case "Home":
+      return 0;
+    case "End":
+      return lastIndex;
+    default:
+      return undefined;
+  }
+}
+
+// Arrows move to the next or previous post title, Home and End to the first or last
+function moveFocusBetweenPosts(event: KeyboardEvent<HTMLUListElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    return;
+  }
+  const list = event.currentTarget;
+  const { target } = event;
+  const items = [...list.children];
+  const index = items.findIndex(
+    (item) => target instanceof Node && item.contains(target),
+  );
+  const nextIndex = getPostIndexByKey(event.key, index, items.length - 1);
+  // At the first or last post the key keeps its default action: page scroll
+  if (index === -1 || nextIndex === undefined || nextIndex === index) {
+    return;
+  }
+  event.preventDefault();
+  focusPostTitle(list, nextIndex);
 }
 
 /**
@@ -75,7 +112,12 @@ export function PostFeed({
         emptyState
       ) : (
         <>
-          <ul ref={listRef} className="@container grid gap-list-item">
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- handles keys bubbling from the links inside */}
+          <ul
+            ref={listRef}
+            onKeyDown={moveFocusBetweenPosts}
+            className="@container grid gap-list-item"
+          >
             {posts.map(({ post, author }) => (
               <li key={post.id}>
                 <PostCard
