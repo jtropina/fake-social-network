@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { currentUser, UserBadge } from "@/entities/user";
 import { ThemeToggle } from "@/features/theme-toggle";
+import { Header } from "@/widgets/header";
 
 import { ThemeProvider } from "../theme/theme-provider";
+import { layoutStrings } from "./strings";
 import "../styles/globals.css";
 
 const schibstedGrotesk = Schibsted_Grotesk({
@@ -24,9 +27,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <div className="flex justify-end p-16">
+          <Header {...layoutStrings}>
             <ThemeToggle />
-          </div>
+            {currentUser && (
+              <UserBadge
+                type="user"
+                name={currentUser.name}
+                email={currentUser.email}
+              />
+            )}
+          </Header>
           {children}
         </ThemeProvider>
       </body>
