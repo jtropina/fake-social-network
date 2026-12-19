@@ -17,8 +17,7 @@ const SIZE_CLASS_NAMES = {
 } as const satisfies Record<AvatarSize, { offset: string; name: string }>;
 
 const BASE_CLASS_NAME = "inline-flex max-w-full min-w-0 items-center";
-const LINK_CLASS_NAME =
-  "group/badge cursor-pointer rounded-link-focus outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent";
+const LINK_CLASS_NAME = "group/badge cursor-pointer outline-none";
 
 type UserBadgeUserProps = {
   type: Extract<UserRole, "user">;
@@ -67,7 +66,7 @@ export function UserBadge({
         <span
           className={cn(
             sizeClassNames.name,
-            "underline-offset-3 group-data-hovered/badge:text-accent group-data-hovered/badge:underline",
+            "underline-offset-3 group-data-hovered/badge:text-accent group-data-hovered/badge:underline group-data-focus-visible/badge:text-accent group-data-focus-visible/badge:underline",
           )}
         >
           {isGuest ? `${userStrings.guestTag} ${username}` : name}
