@@ -1,5 +1,5 @@
 /** Interface languages. Addresses carry no locale: a cookie picks it. */
-export const LOCALES = ["en"] as const;
+export const LOCALES = ["en", "ru"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
