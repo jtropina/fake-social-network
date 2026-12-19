@@ -45,6 +45,7 @@
     "react/exhaustive-deps": "error",
     "jsx-a11y/no-autofocus": "error",
     "react/react-in-jsx-scope": "off",
+    "react-perf/jsx-no-jsx-as-prop": "off",
     "import/no-unassigned-import": [
       "error",
       {
