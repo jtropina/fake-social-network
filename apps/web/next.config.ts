@@ -7,8 +7,6 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Trace from the workspace root, so that workspace packages get into the build.
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
-  cacheComponents: true,
-  partialPrefetching: true,
   // Next.js matches only whole path segments, so post-[id] can't be a route folder
   rewrites: () =>
     Promise.resolve([
