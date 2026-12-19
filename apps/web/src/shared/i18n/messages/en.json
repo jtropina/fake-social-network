@@ -1,11 +1,6 @@
 {
   "Metadata": {
-    "title": "Fake social network",
     "description": "Read posts from the community and join the conversation in the comments."
-  },
-  "Layout": {
-    "siteNameAccent": "Fake",
-    "siteName": "social network"
   },
   "ThemeToggle": {
     "label": "Theme",

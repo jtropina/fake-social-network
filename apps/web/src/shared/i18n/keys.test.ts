@@ -7,7 +7,7 @@ import type en from "./messages/en.json";
 // Never called: only the compiler looks at these calls.
 function translateUnknownKeys(getTranslator: typeof useTranslations) {
   const t = getTranslator("Metadata");
-  t("title");
+  t("description");
   // @ts-expect-error -- not a key of the namespace
   t("missing");
   // @ts-expect-error -- not a namespace of the dictionary
@@ -28,6 +28,8 @@ describe("dictionary types", () => {
   it("keep the exact text of each message", () => {
     // Arguments are parsed from the text, so it must not widen to string.
     // The text comes from en.d.json.ts: typecheck generates it first.
-    expectTypeOf<Messages["Metadata"]["title"]>().not.toEqualTypeOf<string>();
+    expectTypeOf<
+      Messages["Metadata"]["description"]
+    >().not.toEqualTypeOf<string>();
   });
 });

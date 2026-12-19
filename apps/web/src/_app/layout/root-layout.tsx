@@ -1,9 +1,10 @@
 import type { Viewport } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import { Schibsted_Grotesk } from "next/font/google";
 import { currentUser, UserBadge } from "@/entities/user";
 import { LocaleSelect } from "@/features/locale-select";
 import { ThemeToggle } from "@/features/theme-toggle";
+import { SITE_NAME_ACCENT, SITE_NAME_REST } from "@/shared/config";
 import { Header } from "@/widgets/header";
 
 import { IntlProvider } from "../i18n/intl-provider";
@@ -21,7 +22,6 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
-  const t = await getTranslations("Layout");
 
   return (
     <html
@@ -32,10 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <IntlProvider>
           <ThemeProvider>
-            <Header
-              siteNameAccent={t("siteNameAccent")}
-              siteName={t("siteName")}
-            >
+            <Header siteNameAccent={SITE_NAME_ACCENT} siteName={SITE_NAME_REST}>
               <LocaleSelect />
               <ThemeToggle />
               {currentUser && (
