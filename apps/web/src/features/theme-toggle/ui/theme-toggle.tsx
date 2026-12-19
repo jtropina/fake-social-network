@@ -46,7 +46,7 @@ export function ThemeToggle() {
       disallowEmptySelection
       selectedKeys={selectedThemes}
       onSelectionChange={selectTheme}
-      className="inline-flex gap-4 rounded-full border border-border-control bg-background-secondary p-4"
+      className="inline-flex h-control items-center gap-4 rounded-full border border-border-control bg-background-secondary p-4"
     >
       {themeOptions.map(({ id, Icon }) => (
         <ToggleButton

@@ -55,7 +55,7 @@ export function LocaleSelect() {
         value={shownLocale}
         onChange={selectLocale}
       >
-        <Button className="inline-flex items-center gap-8 rounded-full border border-border-control bg-background-secondary px-12 py-8 text-sm text-text-secondary outline-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-hovered:text-text-primary data-pressed:text-text-primary">
+        <Button className="inline-flex h-control items-center gap-8 rounded-full border border-border-control bg-background-secondary px-12 text-sm text-text-secondary outline-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-hovered:text-text-primary data-pressed:text-text-primary">
           {isPending ? (
             <Spinner />
           ) : (

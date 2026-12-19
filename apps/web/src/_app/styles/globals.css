@@ -55,6 +55,8 @@
   --size-avatar-large: var(--spacing-48);
   --size-touch-target: var(--spacing-48);
   --height-header: var(--spacing-64);
+  /* 40px of content and a 1px border on each side */
+  --height-control: calc(var(--spacing-40) + 2px);
 
   --text-heading-primary: var(--text-4xl);
   --text-heading-primary--line-height: 1.2;
