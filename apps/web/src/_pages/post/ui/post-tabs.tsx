@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   Tab,
@@ -8,6 +9,7 @@ import {
   Tabs as AriaTabs,
   type TabsProps as AriaTabsProps,
 } from "react-aria-components";
+import { ROUTES } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { postPageStrings } from "./strings";
 
@@ -16,10 +18,13 @@ const TAB_CLASS_NAME =
 const TAB_PANEL_CLASS_NAME =
   "rounded-link-focus pt-tab-content outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent data-inert:hidden";
 
-export type PostTabId = "post" | "comments";
+// Switching tabs keeps the scroll position
+const TAB_ROUTER_OPTIONS = { scroll: false } as const;
+
+type PostTabId = "post" | "comments";
 
 /**
- * Post and Comments tabs with keys `post` and `comments`
+ * Post and Comments tabs, each with its own URL (the URL selects the tab)
  * @param postPanel - content of the Post tab
  * @param commentsPanel - content of the Comments tab
  * @param commentCount - badge in the Comments tab, none if not given
@@ -34,16 +39,31 @@ export function PostTabs({
   commentsPanel: ReactNode;
   commentCount?: number;
 }) {
+  const { id } = useParams<{ id: string }>();
+  const postId = Number(id);
+  const selectedKey: PostTabId =
+    useSelectedLayoutSegment() === "comments" ? "comments" : "post";
+
   return (
-    <AriaTabs {...props}>
+    <AriaTabs {...props} selectedKey={selectedKey}>
       <TabList
         aria-label={postPageStrings.tabsLabel}
         className="flex gap-24 border-b border-border-light"
       >
-        <Tab id="post" className={TAB_CLASS_NAME}>
+        <Tab
+          id="post"
+          href={ROUTES.posts.details(postId)}
+          routerOptions={TAB_ROUTER_OPTIONS}
+          className={TAB_CLASS_NAME}
+        >
           {postPageStrings.postTab}
         </Tab>
-        <Tab id="comments" className={TAB_CLASS_NAME}>
+        <Tab
+          id="comments"
+          href={ROUTES.posts.comments(postId)}
+          routerOptions={TAB_ROUTER_OPTIONS}
+          className={TAB_CLASS_NAME}
+        >
           {postPageStrings.commentsTab}{" "}
           {commentCount !== undefined && <Badge>{commentCount}</Badge>}
         </Tab>
