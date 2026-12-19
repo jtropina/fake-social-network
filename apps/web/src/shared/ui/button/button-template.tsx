@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Spinner } from "@/shared/ui/spinner";
-import { clsx } from "clsx";
+import { type ClassValue } from "clsx";
+import { cn } from "@/shared/lib/style";
 
 type ButtonTextProps = {
   children: ReactNode;
@@ -64,14 +65,13 @@ const ICON_ONLY_CLASSNAME = "size-touch-target shrink-0";
 const PRIMARY_THEME =
   "bg-accent text-text-accent data-hovered:bg-accent/90 data-pressed:bg-accent/90";
 
-export function getButtonClassName(
+export const getButtonClassName = (
   isIconOnly: boolean,
-  className?: string,
-): string {
-  return clsx(
+  className: ClassValue,
+): string =>
+  cn(
     BASE_CLASS_NAME,
     isIconOnly ? ICON_ONLY_CLASSNAME : TEXT_ICON_CLASSNAME,
     PRIMARY_THEME,
     className,
   );
-}
