@@ -59,7 +59,7 @@ export function ButtonTemplate({
 // Styles
 
 const BASE_CLASS_NAME =
-  "relative inline-flex cursor-pointer items-center justify-center gap-8 rounded-control border border-transparent font-semibold outline-none motion-safe:transition-colors motion-safe:duration-150 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent data-disabled:cursor-not-allowed data-disabled:opacity-60 data-pending:cursor-progress";
+  "relative inline-flex cursor-pointer items-center justify-center gap-8 rounded-control border border-transparent font-semibold outline-none motion-safe:transition-colors motion-safe:duration-150 data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent data-disabled:cursor-not-allowed data-disabled:opacity-60 data-pending:cursor-progress";
 const TEXT_ICON_CLASSNAME = "min-h-touch-target px-24 py-8";
 const ICON_ONLY_CLASSNAME = "size-touch-target shrink-0";
 const PRIMARY_THEME =
