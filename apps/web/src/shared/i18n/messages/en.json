@@ -13,6 +13,10 @@
     "dark": "Dark",
     "system": "System"
   },
+  "LocaleSelect": {
+    "label": "Language",
+    "error": "Couldn’t change the language. Try again."
+  },
   "Home": {
     "heading": "Posts",
     "emptyState": "No posts yet."

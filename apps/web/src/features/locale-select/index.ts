@@ -1,1 +1,1 @@
-export { setLocale } from "./api/set-locale";
+export { LocaleSelect } from "./ui/locale-select";
