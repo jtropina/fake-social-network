@@ -4,10 +4,11 @@ import {
   Link as AriaLink,
   type LinkProps as AriaLinkProps,
 } from "react-aria-components";
+import { ROUTES } from "@/shared/config";
 import { cn } from "@/shared/lib/style";
 import { Avatar, type AvatarSize } from "./avatar";
 import { userStrings } from "./strings";
-import type { UserRole } from "@/entities/user";
+import type { User, UserRole } from "@/entities/user";
 
 const SIZE_CLASS_NAMES = {
   small: { offset: "ms-4", name: "text-sm font-semibold" },
@@ -19,15 +20,25 @@ const BASE_CLASS_NAME = "inline-flex max-w-full min-w-0 items-center";
 const LINK_CLASS_NAME =
   "group/badge cursor-pointer rounded-link-focus outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent";
 
+type UserBadgeUserProps = {
+  type: Extract<UserRole, "user">;
+  userId: User["id"];
+};
+
+type UserBadgeGuestProps = {
+  type: Extract<UserRole, "guest">;
+  userId?: never;
+};
+
 type UserBadgeProps = AriaLinkProps & {
-  type: UserRole;
   name?: string;
   email: string;
   size?: AvatarSize;
-};
+} & (UserBadgeUserProps | UserBadgeGuestProps);
 
 export function UserBadge({
   type,
+  userId,
   name,
   email,
   size = "medium",
@@ -42,7 +53,7 @@ export function UserBadge({
 
   const username = email.split("@")[0];
 
-  const href = isGuest ? `mailto:${email}` : `/profile/${username}}`;
+  const href = isGuest ? `mailto:${email}` : ROUTES.users.profile(userId);
 
   const content = (
     <>

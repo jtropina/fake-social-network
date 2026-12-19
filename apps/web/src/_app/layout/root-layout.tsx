@@ -32,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {currentUser && (
               <UserBadge
                 type="user"
+                userId={currentUser.id}
                 name={currentUser.name}
                 email={currentUser.email}
               />
