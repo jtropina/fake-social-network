@@ -2,6 +2,7 @@ import type { Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Schibsted_Grotesk } from "next/font/google";
 import { currentUser, UserBadge } from "@/entities/user";
+import { LocaleSelect } from "@/features/locale-select";
 import { ThemeToggle } from "@/features/theme-toggle";
 import { Header } from "@/widgets/header";
 
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               siteNameAccent={t("siteNameAccent")}
               siteName={t("siteName")}
             >
+              <LocaleSelect />
               <ThemeToggle />
               {currentUser && (
                 <UserBadge

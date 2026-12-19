@@ -22,9 +22,4 @@ export default defineConfig([
     ],
     rules: { "fsd/insignificant-slice": "off" },
   },
-  {
-    // The header mounts the language selector later.
-    files: ["./src/features/locale-select/**"],
-    rules: { "fsd/insignificant-slice": "off" },
-  },
 ]);

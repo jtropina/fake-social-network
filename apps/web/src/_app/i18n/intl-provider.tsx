@@ -8,6 +8,7 @@ import { pickMessages } from "@/shared/i18n";
 /** Namespaces that client components use. The rest stay on the server. */
 const CLIENT_NAMESPACES = [
   "ThemeToggle",
+  "LocaleSelect",
   "Home",
   "Post",
   "Error",
