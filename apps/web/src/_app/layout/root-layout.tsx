@@ -1,10 +1,11 @@
 import type { Viewport } from "next";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Schibsted_Grotesk } from "next/font/google";
 import { currentUser, UserBadge } from "@/entities/user";
 import { LocaleSelect } from "@/features/locale-select";
 import { ThemeToggle } from "@/features/theme-toggle";
 import { SITE_NAME_ACCENT, SITE_NAME_REST } from "@/shared/config";
+import { ToastRegion } from "@/shared/ui/toast";
 import { Header } from "@/widgets/header";
 
 import { IntlProvider } from "../i18n/intl-provider";
@@ -22,6 +23,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  const t = await getTranslations("Toast");
 
   return (
     <html
@@ -45,6 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
             </Header>
             {children}
+            <ToastRegion label={t("regionLabel")} closeLabel={t("close")} />
           </ThemeProvider>
         </IntlProvider>
       </body>

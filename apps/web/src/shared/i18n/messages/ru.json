@@ -47,5 +47,9 @@
   },
   "User": {
     "guestName": "Гость {username}"
+  },
+  "Toast": {
+    "regionLabel": "Уведомления",
+    "close": "Закрыть"
   }
 }
