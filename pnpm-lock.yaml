@@ -209,6 +209,9 @@ importers:
 
   apps/web:
     dependencies:
+      clsx:
+        specifier: 2.1.1
+        version: 2.1.1
       lucide-react:
         specifier: 1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
