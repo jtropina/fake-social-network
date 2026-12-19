@@ -1,0 +1,1 @@
+export const POST_SNIPPET_WORD_COUNT = 10;

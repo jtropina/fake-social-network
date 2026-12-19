@@ -1,1 +1,5 @@
-export { default as RootLayout, metadata } from "./layout/root-layout";
+export {
+  default as RootLayout,
+  metadata,
+  viewport,
+} from "./layout/root-layout";
