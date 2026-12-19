@@ -1,6 +1,17 @@
 import path from "node:path";
 
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin({
+  // The default path is i18n/request.ts. The app keeps it in a shared segment.
+  requestConfig: "./src/shared/i18n/request.ts",
+  experimental: {
+    // Generates en.d.json.ts on dev, build and typegen: message arguments get
+    // their types from it.
+    createMessagesDeclaration: "./src/shared/i18n/messages/en.json",
+  },
+});
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -28,4 +39,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

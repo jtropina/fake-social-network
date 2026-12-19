@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
-import { postFeedStrings } from "./strings";
 
 export function LoadMoreButton({
   isPending,
@@ -12,11 +12,13 @@ export function LoadMoreButton({
   hasError: boolean;
   onLoadMore: () => void;
 }) {
+  const t = useTranslations("PostFeed");
+
   return (
     <div className="mt-list-action flex flex-col items-center gap-12">
       {hasError && (
         <p role="alert" className="text-error">
-          {postFeedStrings.loadMoreError}
+          {t("loadMoreError")}
         </p>
       )}
       <Button
@@ -24,7 +26,7 @@ export function LoadMoreButton({
         onPress={onLoadMore}
         className="max-sm:w-full"
       >
-        {postFeedStrings.loadMore}
+        {t("loadMore")}
       </Button>
     </div>
   );

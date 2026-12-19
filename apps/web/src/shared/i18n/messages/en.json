@@ -1,0 +1,52 @@
+{
+  "Metadata": {
+    "title": "Fake social network",
+    "description": "Read posts from the community and join the conversation in the comments."
+  },
+  "Layout": {
+    "siteNameAccent": "Fake",
+    "siteName": "social network"
+  },
+  "ThemeToggle": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Home": {
+    "heading": "Posts",
+    "emptyState": "No posts yet."
+  },
+  "Post": {
+    "tabsLabel": "Post sections",
+    "postTab": "Post",
+    "commentsTab": "Comments"
+  },
+  "Error": {
+    "homeLink": "Go to all posts",
+    "retry": "Try again",
+    "notFound": {
+      "title": "Not found",
+      "text": "Sorry, we couldn’t find that page. The URL may have a typo."
+    },
+    "serverError": {
+      "title": "Server error",
+      "text": "We’re experiencing an unexpected error. Please try again in a moment."
+    }
+  },
+  "PostFeed": {
+    "loadMore": "Show More",
+    "loadMoreError": "Couldn’t load more posts. Try again.",
+    "postCardLabel": "Post by {authorName}: {title}"
+  },
+  "CommentList": {
+    "heading": "Comments",
+    "emptyTitle": "No comments yet",
+    "emptyText": "Be the first to comment.",
+    "deleteLabel": "Delete comment",
+    "deleteUnavailable": "Deleting comments isn’t available yet"
+  },
+  "User": {
+    "guestName": "Guest {username}"
+  }
+}

@@ -1,20 +1,22 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useCallback, useMemo } from "react";
 import { useIsHydrated } from "@/shared/lib/hooks";
 import type { Selection } from "react-aria-components";
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
-import { themes } from "./themes";
 
+// Ids are next-themes themes and dictionary keys
 const themeOptions = [
-  { id: themes.light.toLowerCase(), label: themes.light, Icon: Sun },
-  { id: themes.dark.toLowerCase(), label: themes.dark, Icon: Moon },
-  { id: themes.system.toLowerCase(), label: themes.system, Icon: Monitor },
+  { id: "light", Icon: Sun },
+  { id: "dark", Icon: Moon },
+  { id: "system", Icon: Monitor },
 ] as const;
 
 export function ThemeToggle() {
+  const t = useTranslations("ThemeToggle");
   const isHydrated = useIsHydrated();
 
   const { theme, setTheme } = useTheme();
@@ -39,18 +41,18 @@ export function ThemeToggle() {
 
   return (
     <ToggleButtonGroup
-      aria-label={themes.groupLabel}
+      aria-label={t("label")}
       selectionMode="single"
       disallowEmptySelection
       selectedKeys={selectedThemes}
       onSelectionChange={selectTheme}
       className="inline-flex gap-4 rounded-full border border-border-control bg-background-secondary p-4"
     >
-      {themeOptions.map(({ id, label, Icon }) => (
+      {themeOptions.map(({ id, Icon }) => (
         <ToggleButton
           key={id}
           id={id}
-          aria-label={label}
+          aria-label={t(id)}
           className="rounded-full p-8 text-text-secondary outline-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-hovered:text-text-primary data-selected:bg-accent data-selected:text-text-accent"
         >
           <Icon aria-hidden className="size-icon-small" />

@@ -1,0 +1,23 @@
+import type { Messages } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { cookies } from "next/headers";
+
+import { LOCALE_COOKIE, type Locale, TIME_ZONE } from "./config";
+import { parseLocale } from "./locale";
+
+/** Messages with the keys of the English dictionary and any text */
+type Dictionary<T = Messages> = {
+  [K in keyof T]: T[K] extends string ? string : Dictionary<T[K]>;
+};
+
+// A request loads only the dictionary of its locale.
+const DICTIONARIES = {
+  en: () => import("./messages/en.json"),
+} satisfies Record<Locale, () => Promise<{ default: Dictionary }>>;
+
+// next-intl reads this per request, both on the server and for the browser.
+export default getRequestConfig(async () => {
+  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const { default: messages } = await DICTIONARIES[locale]();
+  return { locale, timeZone: TIME_ZONE, messages };
+});
