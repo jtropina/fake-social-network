@@ -44,16 +44,16 @@ export function ThemeToggle() {
       disallowEmptySelection
       selectedKeys={selectedThemes}
       onSelectionChange={selectTheme}
-      className="inline-flex gap-1 rounded-full border border-border-light bg-background-secondary p-1"
+      className="inline-flex gap-4 rounded-full border border-border-light bg-background-secondary p-4"
     >
       {themeOptions.map(({ id, label, Icon }) => (
         <ToggleButton
           key={id}
           id={id}
           aria-label={label}
-          className="rounded-full p-2 text-text-secondary outline-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-hovered:text-text-primary data-selected:bg-accent data-selected:text-text-accent"
+          className="rounded-full p-8 text-text-secondary outline-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-hovered:text-text-primary data-selected:bg-accent data-selected:text-text-accent"
         >
-          <Icon aria-hidden className="size-4" />
+          <Icon aria-hidden className="size-icon-small" />
         </ToggleButton>
       ))}
     </ToggleButtonGroup>

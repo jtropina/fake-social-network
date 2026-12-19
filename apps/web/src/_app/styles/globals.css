@@ -14,6 +14,73 @@
   --color-accent: var(--color-orange-700);
   --color-text-accent: var(--color-stone-50);
   --color-error: var(--color-red-700);
+
+  --radius-card: var(--radius-xl);
+  --radius-control: var(--radius-lg);
+  --radius-link-focus: var(--radius-sm);
+
+  --spacing-*: initial;
+  --spacing-0: 0;
+  --spacing-4: 0.25rem;
+  --spacing-8: 0.5rem;
+  --spacing-12: 0.75rem;
+  --spacing-16: 1rem;
+  --spacing-24: 1.5rem;
+  --spacing-32: 2rem;
+  --spacing-40: 2.5rem;
+  --spacing-48: 3rem;
+  --spacing-64: 4rem;
+
+  --spacing-avatar-text: var(--spacing-4);
+  --spacing-list-item: var(--spacing-12);
+  --spacing-list-item-divided: var(--spacing-16);
+  --spacing-list-action: var(--spacing-32);
+  --spacing-heading: var(--spacing-24);
+  --spacing-tab-content: var(--spacing-24);
+  --spacing-form-field: var(--spacing-12);
+  --spacing-form: var(--spacing-24);
+  --spacing-page-inline: var(--spacing-64);
+  --spacing-page-block-start: var(--spacing-40);
+  --spacing-page-block-end: var(--spacing-64);
+  --spacing-card-inline: var(--spacing-24);
+  --spacing-card-block: var(--spacing-16);
+  --spacing-post-inline: var(--spacing-40);
+  --spacing-post-block: var(--spacing-40);
+
+  --size-icon-small: var(--spacing-16);
+  --size-icon-large: var(--spacing-24);
+  --size-avatar-small: var(--spacing-32);
+  --size-avatar-medium: var(--spacing-40);
+  --size-avatar-large: var(--spacing-48);
+  --size-touch-target: var(--spacing-48);
+  --height-header: var(--spacing-64);
+
+  --text-heading-primary: var(--text-4xl);
+  --text-heading-primary--line-height: 1.2;
+  --text-heading-primary--letter-spacing: var(--tracking-tight);
+  --text-heading-primary--font-weight: var(--font-weight-bold);
+  --text-heading-secondary: var(--text-xl);
+  --text-heading-secondary--line-height: 1.3;
+  --text-heading-secondary--letter-spacing: -0.01em;
+  --text-heading-secondary--font-weight: var(--font-weight-bold);
+
+  --container-page-wide: var(--container-7xl);
+  --container-page-narrow: 55.5rem;
+}
+
+:root {
+  @variant max-lg {
+    --spacing-page-inline: var(--spacing-32);
+  }
+
+  @variant max-sm {
+    --spacing-page-inline: var(--spacing-16);
+    --spacing-page-block-start: var(--spacing-24);
+    --spacing-page-block-end: var(--spacing-48);
+    --spacing-post-inline: var(--spacing-16);
+    --spacing-post-block: var(--spacing-24);
+    --text-heading-primary: 1.625rem;
+  }
 }
 
 .dark {

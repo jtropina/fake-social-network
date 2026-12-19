@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <div className="flex justify-end p-4">
+          <div className="flex justify-end p-16">
             <ThemeToggle />
           </div>
           {children}
