@@ -18,7 +18,7 @@ const SIZE_CLASS_NAMES = {
 
 const BASE_CLASS_NAME = "inline-flex max-w-full min-w-0 items-center";
 const LINK_CLASS_NAME =
-  "group/badge cursor-pointer rounded-link-focus outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-accent";
+  "group/badge cursor-pointer rounded-link-focus outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent";
 
 type UserBadgeUserProps = {
   type: Extract<UserRole, "user">;
