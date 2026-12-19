@@ -11,4 +11,10 @@ export default defineConfig([
       "fsd/no-cross-imports": "error",
     },
   },
+  {
+    // The home and post pages import these slices later.
+    // Remove a slice from the list when two slices import it.
+    files: ["./src/entities/post/**", "./src/widgets/post-feed/**"],
+    rules: { "fsd/insignificant-slice": "off" },
+  },
 ]);
