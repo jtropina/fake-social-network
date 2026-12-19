@@ -11,6 +11,14 @@ import {
 import { LoadMoreButton } from "./load-more-button";
 import { PostCard } from "./post-card";
 
+const POST_TITLE_LINK_SELECTOR = ":is(h2, h3) > a";
+
+function focusPostTitle(list: HTMLUListElement | null, index: number) {
+  list?.children[index]
+    ?.querySelector<HTMLElement>(POST_TITLE_LINK_SELECTOR)
+    ?.focus();
+}
+
 /**
  * Posts loaded so far and a "Show More" button; the caller loads the pages
  * @param hasMore - there is a next page, shows the button
@@ -38,7 +46,7 @@ export function PostFeed({
 }) {
   const headingId = useId();
   const listRef = useRef<HTMLUListElement>(null);
-  // Post count when "Show More" was pressed: the first new card gets focus
+  // Post count when "Show More" was pressed: the first new post title gets focus
   const focusIndexRef = useRef<number | null>(null);
 
   const loadMore = useCallback(() => {
@@ -46,14 +54,14 @@ export function PostFeed({
     onLoadMore();
   }, [posts.length, onLoadMore]);
 
-  // Focus the first new card: the button may disappear and lose focus
+  // Focus the first new post title: the button may disappear and lose focus
   useEffect(() => {
     const focusIndex = focusIndexRef.current;
     if (focusIndex === null || posts.length <= focusIndex) {
       return;
     }
     focusIndexRef.current = null;
-    listRef.current?.children[focusIndex]?.querySelector("a")?.focus();
+    focusPostTitle(listRef.current, focusIndex);
   }, [posts.length]);
 
   return (
