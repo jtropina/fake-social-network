@@ -30,13 +30,6 @@ export function PostCard({
       aria-label={postFeedStrings.getPostCardLabel(author.name, post.title)}
       className="relative grid grid-cols-[12.5rem_minmax(0,1fr)] items-start gap-24 rounded-card border border-border-light bg-background-secondary px-card-inline py-card-block hover:border-accent motion-safe:transition-[border-color,scale] motion-safe:duration-150 motion-safe:hover:scale-[1.015] @max-xl:flex @max-xl:flex-col @max-xl:items-stretch @max-xl:gap-12"
     >
-      <UserBadge
-        type="user"
-        userId={author.id}
-        name={author.name}
-        email={author.email}
-        className="relative z-10"
-      />
       <div>
         <Heading className="text-heading-secondary text-pretty">
           <AriaLink
@@ -57,6 +50,14 @@ export function PostCard({
           {isSnippet ? getPostSnippet(post.body) : post.body}
         </p>
       </div>
+      {/* After the title in the DOM (focus order), first on screen */}
+      <UserBadge
+        type="user"
+        userId={author.id}
+        name={author.name}
+        email={author.email}
+        className="relative z-10 order-first"
+      />
     </article>
   );
 }
