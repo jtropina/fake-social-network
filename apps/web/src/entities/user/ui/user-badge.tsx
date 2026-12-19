@@ -10,9 +10,9 @@ import { userStrings } from "./strings";
 import type { UserRole } from "@/entities/user";
 
 const SIZE_CLASS_NAMES = {
-  small: { offset: "ms-8", name: "text-sm font-semibold" },
-  medium: { offset: "ms-12", name: "text-base font-semibold" },
-  large: { offset: "ms-16", name: "text-heading-secondary" },
+  small: { offset: "ms-4", name: "text-sm font-semibold" },
+  medium: { offset: "ms-8", name: "text-base font-semibold" },
+  large: { offset: "ms-12", name: "text-heading-secondary" },
 } as const satisfies Record<AvatarSize, { offset: string; name: string }>;
 
 const BASE_CLASS_NAME = "inline-flex max-w-full min-w-0 items-center";

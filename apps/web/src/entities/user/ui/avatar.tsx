@@ -44,7 +44,7 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full text-text-secondary",
+        "inline-grid shrink-0 place-items-center rounded-full text-text-primary",
         SIZE_CLASS_NAMES[size],
         className,
       )}
