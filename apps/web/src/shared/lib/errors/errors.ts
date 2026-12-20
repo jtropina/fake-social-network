@@ -1,6 +1,8 @@
 export const ERROR_CODES = [
   "not_found",
   "invalid_input",
+  "unauthorized", // no session
+  "forbidden", // request from another site
   "external_api_timeout",
   "external_api_unavailable", // network error, 5xx, 429
   "external_api_invalid_response",
@@ -26,6 +28,8 @@ export type AppError = {
 const STATUS = {
   not_found: 404,
   invalid_input: 400,
+  unauthorized: 401,
+  forbidden: 403,
   external_api_timeout: 504,
   external_api_unavailable: 502,
   external_api_invalid_response: 502,

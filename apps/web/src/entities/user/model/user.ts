@@ -9,7 +9,7 @@ export type PublicUser = Pick<User, "id" | "name">;
 
 export type UserRole = "user" | "guest";
 
-/** Current user: always user 1, there is no sign-in */
+/** Current user: always user 1, the login is fake (no password) */
 export const currentUser = {
   id: 1,
   name: "Leanne Graham",

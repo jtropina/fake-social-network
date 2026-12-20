@@ -65,6 +65,12 @@
   "User": {
     "guestName": "Guest {username}"
   },
+  "Session": {
+    "logIn": "Log in",
+    "logInError": "Couldn’t log in. Try again.",
+    "logOut": "Log out",
+    "logOutError": "Couldn’t log out. Try again."
+  },
   "Toast": {
     "regionLabel": "Notifications",
     "close": "Close"
