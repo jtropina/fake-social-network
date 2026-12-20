@@ -21,6 +21,9 @@ export async function handlePostsRequest(request: Request): Promise<Response> {
     Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!query.success) return createErrorResponse({ code: "invalid_input" });
-  const page = await fetchPostsPage({ ...query.data, limit: POSTS_PAGE_SIZE });
+  const page = await fetchPostsPage({
+    ...query.data,
+    pageSize: POSTS_PAGE_SIZE,
+  });
   return page.ok ? Response.json(page.value) : createErrorResponse(page.error);
 }

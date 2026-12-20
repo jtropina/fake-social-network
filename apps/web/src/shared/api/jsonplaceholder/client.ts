@@ -20,6 +20,23 @@ const JSON_PLACEHOLDER_URL = new URL("https://jsonplaceholder.typicode.com");
  */
 export type JsonPlaceholderQuery = SearchParams;
 
+type FilterOperator = "ne" | "gte" | "lte" | "like";
+
+/** Fields of the record that a query parameter can hold. */
+type FilterField<T> = {
+  [K in keyof T & string]: T[K] extends string | number ? K : never;
+}[keyof T & string];
+
+/**
+ * Filters by the fields of a record as the API sends it (`userId`, not `authorId`)
+ * - `field` for an exact match, `field_<operator>` for a comparison
+ * - `undefined` leaves a filter out
+ */
+export type JsonPlaceholderFilter<T> = {
+  [K in FilterField<T> as K | `${K}_${FilterOperator}`]?:
+    (T[K] & (string | number)) | undefined;
+};
+
 export function createJsonPlaceholderUrl(
   path: string,
   query: JsonPlaceholderQuery = {},

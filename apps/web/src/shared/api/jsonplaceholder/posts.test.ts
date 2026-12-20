@@ -13,10 +13,10 @@ function getRevalidate(): unknown {
 
 describe("fetchPostsPage", () => {
   it("asks for a page without the excluded author", async () => {
-    const query = { page: 2, limit: 12, excludeAuthorId: 1 };
+    const query = { page: 2, pageSize: 12, excludeAuthorId: 1 };
     respondToFetch((request) =>
       request.url ===
-      `${API}/posts?userId_ne=${query.excludeAuthorId}&_page=${query.page}&_limit=${query.limit}`
+      `${API}/posts?userId_ne=${query.excludeAuthorId}&_page=${query.page}&_limit=${query.pageSize}`
         ? Response.json([], { headers: { "X-Total-Count": "90" } })
         : undefined,
     );
@@ -28,9 +28,10 @@ describe("fetchPostsPage", () => {
   });
 
   it("asks for all authors without an excluded one", async () => {
-    const query = { page: 1, limit: 12 };
+    const query = { page: 1, pageSize: 12 };
     respondToFetch((request) =>
-      request.url === `${API}/posts?_page=${query.page}&_limit=${query.limit}`
+      request.url ===
+      `${API}/posts?_page=${query.page}&_limit=${query.pageSize}`
         ? Response.json([], { headers: { "X-Total-Count": "100" } })
         : undefined,
     );
@@ -49,7 +50,7 @@ describe("fetchPostsPage", () => {
       }),
     );
 
-    const result = await fetchPostsPage({ page: 2, limit: 12 });
+    const result = await fetchPostsPage({ page: 2, pageSize: 12 });
 
     expect(result).toEqual({
       ok: true,
@@ -73,7 +74,7 @@ describe("fetchPostsPage", () => {
   ])("rejects a page %s", async (_case, headers) => {
     respondToFetch(() => Response.json([], { headers }));
 
-    const result = await fetchPostsPage({ page: 1, limit: 12 });
+    const result = await fetchPostsPage({ page: 1, pageSize: 12 });
 
     expect(result).toEqual({
       ok: false,
