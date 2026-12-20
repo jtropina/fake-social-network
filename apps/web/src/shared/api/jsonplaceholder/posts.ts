@@ -6,12 +6,7 @@ import {
   requestToJsonPlaceholder,
   fetchPageFromJsonPlaceholder,
 } from "./client";
-import {
-  type Post,
-  postSchema,
-  type PostWithAuthor,
-  postWithAuthorSchema,
-} from "./schemas";
+import { type PostWithAuthor, postWithAuthorSchema } from "./schemas";
 
 const POSTS_PAGE_REVALIDATE_SECONDS = 600;
 const POST_REVALIDATE_SECONDS = 3600;
@@ -42,11 +37,15 @@ export function fetchPostsPage({
   });
 }
 
-/** `GET /posts/{id}`. */
+/**
+ * `GET /posts/{id}` with its author
+ * `_expand=user`: one request instead of a second one for the user.
+ */
 export function fetchPost(
   id: number,
-): Promise<Result<Post, ExternalApiErrorCode>> {
-  return requestToJsonPlaceholder(`/posts/${id}`, postSchema, {
+): Promise<Result<PostWithAuthor, ExternalApiErrorCode>> {
+  return requestToJsonPlaceholder(`/posts/${id}`, postWithAuthorSchema, {
+    query: { _expand: "user" },
     revalidate: POST_REVALIDATE_SECONDS,
   });
 }

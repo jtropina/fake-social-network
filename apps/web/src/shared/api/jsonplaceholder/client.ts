@@ -51,6 +51,12 @@ export type JsonPlaceholderListQuery<T> = JsonPlaceholderFilter<T> & {
   _expand?: ParentName<T>;
 };
 
+/** Query of one record: only embeds its parent record. */
+export type JsonPlaceholderItemQuery<T> = Pick<
+  JsonPlaceholderListQuery<T>,
+  "_expand"
+>;
+
 export function createJsonPlaceholderUrl(
   path: string,
   query: JsonPlaceholderQuery = {},
@@ -62,13 +68,15 @@ export function createJsonPlaceholderUrl(
 export async function requestToJsonPlaceholder<ItemSchema extends z.ZodType>(
   path: string,
   itemSchema: ItemSchema,
-  request: ReadRequest | WriteRequest,
+  request:
+    | (ReadRequest & { query?: JsonPlaceholderItemQuery<z.input<ItemSchema>> })
+    | WriteRequest,
 ): Promise<Result<z.output<ItemSchema>, ExternalApiErrorCode>> {
-  const response = await fetchOnServer(
-    createJsonPlaceholderUrl(path),
-    itemSchema,
-    request,
+  const url = createJsonPlaceholderUrl(
+    path,
+    "query" in request ? request.query : undefined,
   );
+  const response = await fetchOnServer(url, itemSchema, request);
   return response.ok ? ok(response.value.data) : response;
 }
 

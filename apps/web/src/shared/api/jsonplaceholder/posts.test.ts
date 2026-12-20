@@ -104,26 +104,42 @@ describe("fetchPostsPage", () => {
 });
 
 describe("fetchPost", () => {
-  it("returns the post", async () => {
-    const response = buildPostResponse({ userId: 3, id: 7 });
+  it("returns the post with its author", async () => {
+    const user = buildUserResponse({ id: 3, name: "Clementine Bauch" });
+    const response = buildPostResponse({ userId: user.id, id: 7 });
     respondToFetch((request) =>
-      request.url === `${API}/posts/${response.id}`
-        ? Response.json(response)
+      request.url === `${API}/posts/${response.id}?_expand=user`
+        ? Response.json({ ...response, user })
         : undefined,
     );
 
     const result = await fetchPost(response.id);
 
-    expect(result).toEqual({
+    // Strict: the author keeps only id and name (no email or other contacts)
+    expect(result).toStrictEqual({
       ok: true,
       value: {
-        id: response.id,
-        authorId: response.userId,
-        title: response.title,
-        body: response.body,
+        post: {
+          id: response.id,
+          authorId: response.userId,
+          title: response.title,
+          body: response.body,
+        },
+        author: { id: user.id, name: user.name },
       },
     });
     expect(getRevalidate()).toBe(3600);
+  });
+
+  it("rejects a post without its author", async () => {
+    respondToFetch(() => Response.json(buildPostResponse()));
+
+    const result = await fetchPost(1);
+
+    expect(result).toEqual({
+      ok: false,
+      error: { code: "external_api_invalid_response" },
+    });
   });
 
   it("returns not_found for a missing post", async () => {
