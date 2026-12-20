@@ -1,32 +1,46 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-import { POSTS_PAGE_SIZE } from "@/entities/post";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getTranslations } from "next-intl/server";
+import { POSTS_PAGE_SIZE, postQueries } from "@/entities/post";
+import { currentUser } from "@/entities/user";
+import { fetchPostsPage } from "@/shared/api/index.server";
+import { getQueryClient } from "@/shared/lib/query-client";
 import { PageContainer } from "@/shared/ui/page-container";
-import { PostFeed } from "@/widgets/post-feed";
-import { MOCK_FEED_POSTS } from "../model/mock-feed-posts";
+import { HomeFeed } from "./home-feed";
 
-export function HomePage() {
-  const t = useTranslations("Home");
-  const [shownPostCount, setShownPostCount] = useState(POSTS_PAGE_SIZE);
+/**
+ * Other users' posts: the first page comes with the HTML
+ * - a failure shows the error page, not an empty feed
+ */
+export async function HomePage() {
+  const t = await getTranslations("Home");
+  const excludeAuthorId = currentUser.id;
+  const queryClient = getQueryClient();
 
-  const showMorePosts = useCallback(() => {
-    setShownPostCount((count) => count + POSTS_PAGE_SIZE);
-  }, []);
+  await queryClient.fetchInfiniteQuery({
+    ...postQueries.feed(excludeAuthorId),
+    // The route handler's relative path works only in the browser
+    queryFn: async ({ pageParam }) => {
+      const page = await fetchPostsPage({
+        page: pageParam,
+        limit: POSTS_PAGE_SIZE,
+        excludeAuthorId,
+      });
+      if (!page.ok) {
+        throw new Error(`Posts page not loaded: ${page.error.code}`);
+      }
+      return page.value;
+    },
+    retry: false,
+  });
 
   return (
     <PageContainer width="wide">
       <h1 className="mb-heading text-heading-primary text-balance">
         {t("heading")}
       </h1>
-      <PostFeed
-        posts={MOCK_FEED_POSTS.slice(0, shownPostCount)}
-        hasMore={shownPostCount < MOCK_FEED_POSTS.length}
-        isFetchingMore={false}
-        onLoadMore={showMorePosts}
-        emptyState={<p>{t("emptyState")}</p>}
-      />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <HomeFeed excludeAuthorId={excludeAuthorId} />
+      </HydrationBoundary>
     </PageContainer>
   );
 }
