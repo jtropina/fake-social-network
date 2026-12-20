@@ -4,6 +4,7 @@ import { currentUser, UserBadge } from "@/entities/user";
 import { ThemeToggle } from "@/features/theme-toggle";
 import { Header } from "@/widgets/header";
 
+import { QueryProvider } from "../query/query-provider";
 import { RouterProvider } from "../router/router-provider";
 import { ThemeProvider } from "../theme/theme-provider";
 import { layoutStrings } from "./strings";
@@ -32,20 +33,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <RouterProvider>
-            <Header {...layoutStrings}>
-              <ThemeToggle />
-              {currentUser && (
-                <UserBadge
-                  type="user"
-                  userId={currentUser.id}
-                  name={currentUser.name}
-                  email={currentUser.email}
-                />
-              )}
-            </Header>
-            {children}
-          </RouterProvider>
+          <QueryProvider>
+            <RouterProvider>
+              <Header {...layoutStrings}>
+                <ThemeToggle />
+                {currentUser && (
+                  <UserBadge
+                    type="user"
+                    userId={currentUser.id}
+                    name={currentUser.name}
+                    email={currentUser.email}
+                  />
+                )}
+              </Header>
+              {children}
+            </RouterProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>
