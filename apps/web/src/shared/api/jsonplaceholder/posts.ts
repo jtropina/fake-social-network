@@ -3,7 +3,7 @@ import type { Result } from "@/shared/lib/result";
 
 import type { ExternalApiErrorCode } from "../http/server-fetch";
 import { fetchJsonPlaceholder } from "./client";
-import { fetchJsonPlaceholderPage } from "./page";
+import { fetchPageFromJsonPlaceholder } from "./page";
 import {
   type Post,
   postSchema,
@@ -32,7 +32,7 @@ export function fetchPostsPage({
 }: PostsPageQuery): Promise<
   Result<Page<PostWithAuthor>, ExternalApiErrorCode>
 > {
-  return fetchJsonPlaceholderPage("/posts", postWithAuthorSchema, {
+  return fetchPageFromJsonPlaceholder("/posts", postWithAuthorSchema, {
     page,
     pageSize,
     query: { userId_ne: excludeAuthorId, _expand: "user" },

@@ -18,25 +18,25 @@ import {
  * - the API always sends X-Total-Count with `_page`
  * - a response without a valid X-Total-Count is invalid
  */
-export async function fetchJsonPlaceholderPage<S extends z.ZodType>(
+export async function fetchPageFromJsonPlaceholder<
+  EntitySchema extends z.ZodType,
+>(
   path: string,
-  itemSchema: S,
-  {
-    page,
-    pageSize,
-    query,
-    revalidate,
-  }: PageRequest<JsonPlaceholderListQuery<z.input<S>>> & ReadRequest,
-): Promise<Result<Page<z.output<S>>, ExternalApiErrorCode>> {
+  itemSchema: EntitySchema,
+  pageRequest: PageRequest<JsonPlaceholderListQuery<z.input<EntitySchema>>> &
+    ReadRequest,
+): Promise<Result<Page<z.output<EntitySchema>>, ExternalApiErrorCode>> {
   const url = createJsonPlaceholderUrl(path, {
-    ...query,
-    _page: page,
-    _limit: pageSize,
+    ...pageRequest.query,
+    _page: pageRequest.page,
+    _limit: pageRequest.pageSize,
   });
   const response = await fetchOnServer(url, z.array(itemSchema), {
-    revalidate,
+    revalidate: pageRequest.revalidate,
   });
+
   if (!response.ok) return response;
+
   const total = response.value.headers.get("X-Total-Count");
   return total !== null && /^\d+$/.test(total)
     ? ok({ items: response.value.data, total: Number(total) })
