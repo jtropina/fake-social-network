@@ -23,16 +23,18 @@ const LINK_CLASS_NAME = "group/badge cursor-pointer outline-none";
 type UserBadgeUserProps = {
   type: Extract<UserRole, "user">;
   userId: User["id"];
+  name: User["name"];
+  email?: User["email"];
 };
 
 type UserBadgeGuestProps = {
   type: Extract<UserRole, "guest">;
   userId?: never;
+  name?: never;
+  email: User["email"];
 };
 
 type UserBadgeProps = AriaLinkProps & {
-  name?: string;
-  email: string;
   size?: AvatarSize;
 } & (UserBadgeUserProps | UserBadgeGuestProps);
 
@@ -47,11 +49,11 @@ export function UserBadge({
 }: UserBadgeProps) {
   const t = useTranslations("User");
   const isGuest = type === "guest";
-  const isEmailVisible = isGuest;
+  const isEmailVisible = isGuest || email !== undefined;
 
   const sizeClassNames = SIZE_CLASS_NAMES[size];
 
-  const username = email.split("@")[0] ?? "";
+  const username = isGuest ? (email.split("@")[0] ?? "") : "";
 
   const href = isGuest ? `mailto:${email}` : ROUTES.users.profile(userId);
 

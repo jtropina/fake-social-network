@@ -7,11 +7,11 @@ import { COMMENT_TEXT_MIN_LENGTH } from "../config/comment-form";
 
 /**
  * Dictionary keys of the "required" error, by form field (POST-5).
- * - Keys are fields of `Comment` (`name` is the comment title).
+ * - Keys are fields of `Comment`.
  * - Values are translated as `errors.<key>` in the `CommentForm` namespace.
  */
 const REQUIRED_ERROR_KEYS = {
-  name: "nameRequired",
+  title: "nameRequired",
   body: "bodyRequired",
 } as const satisfies Partial<Record<keyof Comment, string>>;
 
@@ -58,7 +58,7 @@ function createTextSchema(requiredError: CommentFormErrorKey) {
 }
 
 export const commentFormSchema = z.object({
-  name: createTextSchema(REQUIRED_ERROR_KEYS.name),
+  title: createTextSchema(REQUIRED_ERROR_KEYS.title),
   body: createTextSchema(REQUIRED_ERROR_KEYS.body),
 }) satisfies z.ZodType<Pick<Comment, CommentFormField>>;
 

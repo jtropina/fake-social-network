@@ -1,5 +1,1 @@
-export type Post = {
-  id: number;
-  title: string;
-  body: string;
-};
+export type { Post } from "@/shared/api";

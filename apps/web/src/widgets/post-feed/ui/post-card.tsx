@@ -5,7 +5,7 @@ import { Link as AriaLink } from "react-aria-components";
 import { getPostSnippet, type Post } from "@/entities/post";
 import { ROUTES } from "@/shared/config";
 import { cn } from "@/shared/lib/style";
-import { type User, UserBadge } from "@/entities/user";
+import { type PublicUser, UserBadge } from "@/entities/user";
 
 /**
  * @param mode - snippet: the first words of the text; full: the whole text
@@ -18,7 +18,7 @@ export function PostCard({
   headingLevel = 2,
 }: {
   post: Post;
-  author: User;
+  author: PublicUser;
   mode: "snippet" | "full";
   headingLevel?: 2 | 3;
 }) {
@@ -59,7 +59,6 @@ export function PostCard({
         type="user"
         userId={author.id}
         name={author.name}
-        email={author.email}
         className="relative z-10 order-first"
       />
     </article>

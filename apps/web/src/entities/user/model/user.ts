@@ -4,6 +4,9 @@ export type User = {
   email: string;
 };
 
+/** User data safe to show other users (no email) */
+export type PublicUser = Pick<User, "id" | "name">;
+
 export type UserRole = "user" | "guest";
 
 /** Current user: always user 1, there is no sign-in */

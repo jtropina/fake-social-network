@@ -49,7 +49,7 @@
     "import/no-unassigned-import": [
       "error",
       {
-        "allow": ["**/*.css"]
+        "allow": ["**/*.css", "server-only"]
       }
     ],
     "eslint/no-restricted-globals": [

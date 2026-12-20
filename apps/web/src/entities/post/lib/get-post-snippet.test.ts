@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { POST_SNIPPET_WORD_COUNT } from "../config/snippet";
+import { POST_SNIPPET_WORD_COUNT } from "../config/constants";
 import { getPostSnippet } from "./get-post-snippet";
 
 function createText(wordCount: number): string {

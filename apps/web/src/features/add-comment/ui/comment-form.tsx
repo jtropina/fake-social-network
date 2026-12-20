@@ -29,7 +29,10 @@ type CommentFormState = {
   draft: CommentFormValues;
 };
 
-const EMPTY_DRAFT = { name: "", body: "" } as const satisfies CommentFormValues;
+const EMPTY_DRAFT = {
+  title: "",
+  body: "",
+} as const satisfies CommentFormValues;
 
 const INITIAL_STATE = {
   isFailed: false,
@@ -56,8 +59,8 @@ function getFieldText(formData: FormData, field: keyof CommentFormValues) {
  * - Each field shows its error after a change or a submit attempt
  * - While sending, the fields are read-only and the button shows progress
  * - A failed send keeps the text and shows an error
- * @param onSubmit - send the clean values (`name` is the comment title);
- * resolves `true` when the comment is posted
+ * @param onSubmit - send the clean values; resolves `true` when the comment is
+ * posted
  * @param isGuest - the author isn't signed in: a note says their email will be
  * shown (a registered user's comment shows no email)
  */
@@ -82,7 +85,7 @@ export function CommentForm({
           : t(`errors.${errorKey}`, { min: COMMENT_TEXT_MIN_LENGTH });
       };
 
-    return { name: createValidate("name"), body: createValidate("body") };
+    return { title: createValidate("title"), body: createValidate("body") };
   }, [t]);
 
   // Form action (React 19): React passes the form data, no submit event
@@ -92,7 +95,7 @@ export function CommentForm({
       formData: FormData,
     ): Promise<CommentFormState> => {
       const draft = {
-        name: getFieldText(formData, "name"),
+        title: getFieldText(formData, "title"),
         body: getFieldText(formData, "body"),
       };
       const result = parseCommentForm(draft);
@@ -115,13 +118,13 @@ export function CommentForm({
   return (
     <AriaForm aria-label={t("formLabel")} {...props} action={formAction}>
       <TextField
-        name="name"
+        name="title"
         label={t("nameLabel")}
         placeholder={t("namePlaceholder")}
-        defaultValue={state.draft.name}
+        defaultValue={state.draft.title}
         isReadOnly={isPending}
         isRequired
-        validate={fieldValidators.name}
+        validate={fieldValidators.title}
         onKeyDown={preventEnterSubmit}
       />
       <TextField

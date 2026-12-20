@@ -12,7 +12,7 @@ import {
 
 const INPUT = {
   postId: 1,
-  name: "Nice post",
+  title: "Nice post",
   body: "Thanks for sharing.",
   email: "Sincere@april.biz",
 } as const satisfies SendCommentInput;
@@ -50,20 +50,26 @@ describe("sendComment", () => {
 
     expect(result).toEqual({
       ok: true,
-      comment: { id: expect.any(Number), name: INPUT.name, body: INPUT.body },
+      comment: {
+        postId: INPUT.postId,
+        id: expect.any(Number),
+        title: INPUT.title,
+        email: INPUT.email,
+        body: INPUT.body,
+      },
     });
   });
 
   it("trims the title and text", async () => {
     const result = await sendAndWait({
       ...INPUT,
-      name: `  ${INPUT.name}\n`,
+      title: `  ${INPUT.title}\n`,
       body: `\t${INPUT.body}  `,
     });
 
     expect(result).toMatchObject({
       ok: true,
-      comment: { name: INPUT.name, body: INPUT.body },
+      comment: { title: INPUT.title, body: INPUT.body },
     });
   });
 
@@ -81,8 +87,8 @@ describe("sendComment", () => {
     MOCK_SEND_COMMENT_FAILURE_WORD,
     `Please ${MOCK_SEND_COMMENT_FAILURE_WORD.toUpperCase()} now`,
     `It will ${MOCK_SEND_COMMENT_FAILURE_WORD}!`,
-  ])("fails when the title is %o", async (name) => {
-    const result = await sendAndWait({ ...INPUT, name });
+  ])("fails when the title is %o", async (title) => {
+    const result = await sendAndWait({ ...INPUT, title });
 
     expect(result).toEqual({ ok: false, error: "comment_not_sent" });
   });
@@ -90,8 +96,8 @@ describe("sendComment", () => {
   it.each([
     `${MOCK_SEND_COMMENT_FAILURE_WORD}ure`,
     `de${MOCK_SEND_COMMENT_FAILURE_WORD}`,
-  ])("sends a title that only contains the word inside %o", async (name) => {
-    const result = await sendAndWait({ ...INPUT, name });
+  ])("sends a title that only contains the word inside %o", async (title) => {
+    const result = await sendAndWait({ ...INPUT, title });
 
     expect(result).toMatchObject({ ok: true });
   });

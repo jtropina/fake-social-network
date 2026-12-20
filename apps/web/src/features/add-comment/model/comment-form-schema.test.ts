@@ -32,12 +32,12 @@ const BROKEN_LINK_VALUES = [
 ];
 
 const VALID_VALUES = {
-  name: "Great post",
+  title: "Great post",
   body: "Thanks for sharing.",
 } satisfies CommentFormValues;
 
 const FIELD_CASES = [
-  { field: "name", errorKey: "nameRequired" },
+  { field: "title", errorKey: "nameRequired" },
   { field: "body", errorKey: "bodyRequired" },
 ] as const satisfies readonly {
   field: keyof CommentFormValues;
@@ -48,7 +48,7 @@ describe("parseCommentForm", () => {
   it("returns trimmed values", () => {
     expect(
       parseCommentForm({
-        name: `  ${VALID_VALUES.name}\n`,
+        title: `  ${VALID_VALUES.title}\n`,
         body: `\t${VALID_VALUES.body}  `,
       }),
     ).toEqual({ ok: true, values: VALID_VALUES });
@@ -57,12 +57,12 @@ describe("parseCommentForm", () => {
   it("returns safe values: no hidden characters, composed accents", () => {
     expect(
       parseCommentForm({
-        name: "Caf\u0065\u0301 \u202Etxt",
+        title: "Caf\u0065\u0301 \u202Etxt",
         body: "<b>Hi</b>\u200B\r\nthere",
       }),
     ).toEqual({
       ok: true,
-      values: { name: "Caf\u00E9 txt", body: "<b>Hi</b>\nthere" },
+      values: { title: "Caf\u00E9 txt", body: "<b>Hi</b>\nthere" },
     });
   });
 
@@ -111,9 +111,9 @@ describe("parseCommentForm", () => {
   });
 
   it("returns an error for every invalid field", () => {
-    expect(parseCommentForm({ name: " ", body: "" })).toEqual({
+    expect(parseCommentForm({ title: " ", body: "" })).toEqual({
       ok: false,
-      fieldErrors: { name: "nameRequired", body: "bodyRequired" },
+      fieldErrors: { title: "nameRequired", body: "bodyRequired" },
     });
   });
 
@@ -122,7 +122,7 @@ describe("parseCommentForm", () => {
     (input) => {
       expect(parseCommentForm(input)).toEqual({
         ok: false,
-        fieldErrors: { name: "nameRequired", body: "bodyRequired" },
+        fieldErrors: { title: "nameRequired", body: "bodyRequired" },
       });
     },
   );

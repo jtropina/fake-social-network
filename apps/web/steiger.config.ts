@@ -15,7 +15,6 @@ export default defineConfig([
     // The home and post pages import these slices later.
     // Remove a slice from the list when two slices import it.
     files: [
-      "./src/entities/post/**",
       "./src/entities/comment/**",
       "./src/widgets/post-feed/**",
       "./src/widgets/comment-list/**",

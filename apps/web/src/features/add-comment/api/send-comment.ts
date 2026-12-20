@@ -10,10 +10,10 @@ import {
 /**
  * New comment as the form sends it
  * @prop postId - post to comment on
- * @prop name - comment title
+ * @prop title - comment title
  * @prop email - author's email from their profile
  */
-export type SendCommentInput = Pick<Comment, "name" | "body"> & {
+export type SendCommentInput = Pick<Comment, "title" | "body"> & {
   postId: Post["id"];
   email: User["email"];
 };
@@ -47,7 +47,7 @@ function hasFailureWord(title: string): boolean {
  *   an adapter for `POST /posts/{id}/comments` with the same signature.
  * - Fails with `comment_not_sent` when the title has the failure word (to
  *   show the error on demand)
- * - The new comment echoes the trimmed title and text
+ * - The new comment echoes the post, the email, the trimmed title and text
  * - An abort rejects with the signal's reason, like `fetch`
  * @param input - new comment
  * @param options - `signal` to cancel the sending
@@ -71,13 +71,19 @@ export function sendComment(
 
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", abort);
-      const name = input.name.trim();
+      const title = input.title.trim();
       resolve(
-        hasFailureWord(name)
+        hasFailureWord(title)
           ? { ok: false, error: "comment_not_sent" }
           : {
               ok: true,
-              comment: { id: nextCommentId++, name, body: input.body.trim() },
+              comment: {
+                postId: input.postId,
+                id: nextCommentId++,
+                title,
+                email: input.email,
+                body: input.body.trim(),
+              },
             },
       );
     }, MOCK_SEND_COMMENT_DELAY_MS);

@@ -1,5 +1,5 @@
 import type { Post } from "@/entities/post";
-import { type User, UserBadge } from "@/entities/user";
+import { type PublicUser, UserBadge } from "@/entities/user";
 
 /**
  * Author and title above the post tabs
@@ -9,7 +9,7 @@ export function PostHeader({
   author,
 }: {
   title: Post["title"];
-  author: User;
+  author: PublicUser;
 }) {
   return (
     <header>
@@ -17,7 +17,6 @@ export function PostHeader({
         type="user"
         userId={author.id}
         name={author.name}
-        email={author.email}
         size="large"
       />
       <h1 className="my-heading text-heading-primary text-balance">{title}</h1>
