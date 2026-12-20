@@ -25,8 +25,10 @@ const INVISIBLE_CHARACTER_PATTERN = /[\u200B\u2060\uFEFF]/gu;
 /**
  * Clean plain text typed by the user, keep everything else.
  * - Line breaks become `\n`, tab and line feed stay.
- * - Markup and code stay as typed: React escapes HTML on output, so they
- *   show as text and never run (escaping them here would show `&lt;`).
+ * - Markup and code stay as plain text (escaping them here would show `&lt;`).
+ * - No HTML/scripts processing is required (`dangerouslySetInnerHTML`, DOMPurify):
+ *   - data is rendered as plain text, React escapes it by default.
+ *   - CSP+nonce forces the browser to ignore inline scripts without a valid nonce.
  * @param text - text typed by the user (NFC is done by the schema)
  */
 export function toSafeText(text: string) {

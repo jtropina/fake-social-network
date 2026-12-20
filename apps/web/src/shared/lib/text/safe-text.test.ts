@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { toSafeText } from "./safe-text";
 
 describe("toSafeText", () => {
-  // React renders text escaped: markup stays as typed, nothing runs
+  // React renders text escaped: markup stays as plain text, nothing runs
   it.each([
     "<script>alert(1)</script>",
     '<img src="x" onerror="alert(1)">',
