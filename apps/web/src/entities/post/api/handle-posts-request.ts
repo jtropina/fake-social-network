@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { createErrorResponse, fetchPostsPage } from "@/shared/api/index.server";
 
-import { POSTS_PAGE_SIZE } from "../model/posts-page";
+import { POSTS_PAGE_SIZE } from "../config/constants";
 import type { PostsRouteQuery } from "./posts-route";
 
 // Only stops absurd numbers (JSONPlaceholder has 100 posts).
@@ -21,6 +21,9 @@ export async function handlePostsRequest(request: Request): Promise<Response> {
     Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!query.success) return createErrorResponse({ code: "invalid_input" });
-  const page = await fetchPostsPage({ ...query.data, limit: POSTS_PAGE_SIZE });
+  const page = await fetchPostsPage({
+    ...query.data,
+    pageSize: POSTS_PAGE_SIZE,
+  });
   return page.ok ? Response.json(page.value) : createErrorResponse(page.error);
 }

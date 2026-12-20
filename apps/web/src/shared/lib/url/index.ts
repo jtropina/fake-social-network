@@ -1,4 +1,1 @@
-export {
-  createSearchParams,
-  type SearchParamsInit,
-} from "./create-search-params";
+export { createUrl, type SearchParams } from "./create-url";

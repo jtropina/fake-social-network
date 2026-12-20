@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createErrorResponse } from "./error-response";
+import { createErrorResponse } from "./server-error-response";
 
 describe("createErrorResponse", () => {
   it("sends the error with its status", async () => {

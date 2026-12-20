@@ -22,7 +22,7 @@ export async function HomePage() {
     queryFn: async ({ pageParam }) => {
       const page = await fetchPostsPage({
         page: pageParam,
-        limit: POSTS_PAGE_SIZE,
+        pageSize: POSTS_PAGE_SIZE,
         excludeAuthorId,
       });
       if (!page.ok) {

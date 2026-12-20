@@ -1,4 +1,4 @@
-import { POST_SNIPPET_WORD_COUNT } from "../config/snippet";
+import { POST_SNIPPET_WORD_COUNT } from "../config/constants";
 import type { Post } from "../model/post";
 
 export function getPostSnippet(body: Post["body"]): string {

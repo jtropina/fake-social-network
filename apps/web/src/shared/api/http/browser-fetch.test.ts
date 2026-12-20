@@ -8,7 +8,7 @@ import {
   fetchInBrowser,
   MAX_REQUEST_RETRIES,
 } from "./browser-fetch";
-import { createErrorResponse } from "./error-response";
+import { createErrorResponse } from "./server-error-response";
 
 // An absolute URL (Node's fetch doesn't resolve a path like the browser).
 const ROUTE = "http://localhost/api/records";
@@ -80,6 +80,38 @@ describe("canRetryRequest", () => {
 
   it("retries a network failure", () => {
     expect(canRetryRequest(0, new TypeError("Failed to fetch"))).toBe(true);
+  });
+
+  it("retries a timeout", () => {
+    const timeout = new DOMException("Signal timed out", "TimeoutError");
+
+    expect(canRetryRequest(0, timeout)).toBe(true);
+  });
+
+  it("doesn't retry a response without an error code", async () => {
+    respondToFetch(() => new Response(null, { status: 500 }));
+
+    const error: unknown = await fetchInBrowser(ROUTE).catch(
+      (failure: unknown) => failure,
+    );
+
+    expect(canRetryRequest(0, error)).toBe(false);
+  });
+
+  it("doesn't retry a body that isn't JSON", async () => {
+    respondToFetch(() => new Response("<html>"));
+
+    const error: unknown = await fetchInBrowser(ROUTE).catch(
+      (failure: unknown) => failure,
+    );
+
+    expect(canRetryRequest(0, error)).toBe(false);
+  });
+
+  it("doesn't retry a cancelled request", () => {
+    const cancel = new DOMException("The operation was aborted", "AbortError");
+
+    expect(canRetryRequest(0, cancel)).toBe(false);
   });
 
   it("stops after the last retry", () => {
