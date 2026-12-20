@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { logIn } from "./session-actions";
+import { logIn, logOut } from "./session-actions";
 
-const { startSession } = vi.hoisted(() => ({
+const { startSession, endSession } = vi.hoisted(() => ({
   startSession: vi.fn<() => Promise<void>>(),
+  endSession: vi.fn<() => Promise<void>>(),
 }));
 
-vi.mock("@/entities/user/index.server", () => ({ startSession }));
+vi.mock("@/entities/user/index.server", () => ({ startSession, endSession }));
 
 afterEach(() => {
   startSession.mockReset();
+  endSession.mockReset();
 });
 
 describe("logIn", () => {
@@ -17,5 +19,15 @@ describe("logIn", () => {
     await logIn();
 
     expect(startSession).toHaveBeenCalledOnce();
+    expect(endSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("logOut", () => {
+  it("ends the session", async () => {
+    await logOut();
+
+    expect(endSession).toHaveBeenCalledOnce();
+    expect(startSession).not.toHaveBeenCalled();
   });
 });

@@ -4,7 +4,7 @@ import { Schibsted_Grotesk } from "next/font/google";
 import { currentUser, UserBadge } from "@/entities/user";
 import { hasSession } from "@/entities/user/index.server";
 import { LocaleSelect } from "@/features/locale-select";
-import { LoginButton } from "@/features/session";
+import { LoginButton, LogoutButton } from "@/features/session";
 import { ThemeToggle } from "@/features/theme-toggle";
 import { SITE_NAME_ACCENT, SITE_NAME_REST } from "@/shared/config";
 import { ToastRegion } from "@/shared/ui/toast";
@@ -48,12 +48,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <LocaleSelect />
                   <ThemeToggle />
                   {isLoggedIn ? (
-                    <UserBadge
-                      type="user"
-                      userId={currentUser.id}
-                      name={currentUser.name}
-                      email={currentUser.email}
-                    />
+                    <>
+                      <UserBadge
+                        type="user"
+                        userId={currentUser.id}
+                        name={currentUser.name}
+                        email={currentUser.email}
+                      />
+                      <LogoutButton />
+                    </>
                   ) : (
                     <LoginButton />
                   )}

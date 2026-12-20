@@ -1,6 +1,6 @@
 "use server";
 
-import { startSession } from "@/entities/user/index.server";
+import { endSession, startSession } from "@/entities/user/index.server";
 
 /**
  * Logs the browser in as the current user (a fake login without a password).
@@ -10,4 +10,9 @@ import { startSession } from "@/entities/user/index.server";
  */
 export async function logIn(): Promise<void> {
   await startSession();
+}
+
+/** Logs the browser out. */
+export async function logOut(): Promise<void> {
+  await endSession();
 }
