@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Result } from "@/shared/lib/result";
 
 import type { ExternalApiErrorCode } from "../http/server-fetch";
-import { fetchJsonPlaceholder } from "./client";
+import { requestToJsonPlaceholder } from "./client";
 import {
   commentSchema,
   type CreatedPostComment,
@@ -22,7 +22,7 @@ type PostCommentInput = Omit<PostComment, "postId" | "id">;
 export function fetchPostComments(
   postId: number,
 ): Promise<Result<PostComment[], ExternalApiErrorCode>> {
-  return fetchJsonPlaceholder(
+  return requestToJsonPlaceholder(
     `/posts/${postId}/comments`,
     z.array(commentSchema),
     { revalidate: POST_COMMENTS_REVALIDATE_SECONDS },
@@ -37,7 +37,7 @@ export function addPostComment(
   postId: number,
   { title, body, email }: PostCommentInput,
 ): Promise<Result<CreatedPostComment, ExternalApiErrorCode>> {
-  return fetchJsonPlaceholder(
+  return requestToJsonPlaceholder(
     `/posts/${postId}/comments`,
     createdCommentSchema,
     { method: "POST", body: { name: title, body, email } },

@@ -2,8 +2,10 @@ import type { Page, PageQuery } from "@/shared/lib/pagination";
 import type { Result } from "@/shared/lib/result";
 
 import type { ExternalApiErrorCode } from "../http/server-fetch";
-import { fetchJsonPlaceholder } from "./client";
-import { fetchPageFromJsonPlaceholder } from "./page";
+import {
+  requestToJsonPlaceholder,
+  fetchPageFromJsonPlaceholder,
+} from "./client";
 import {
   type Post,
   postSchema,
@@ -23,7 +25,7 @@ export type PostsPageQuery = PageQuery & {
 
 /**
  * `GET /posts`, one page, each post with its author
- * (`_expand=user`: one request instead of a second one for the users)
+ * `_expand=user`: one request instead of a second one for the users
  */
 export function fetchPostsPage({
   page,
@@ -44,7 +46,7 @@ export function fetchPostsPage({
 export function fetchPost(
   id: number,
 ): Promise<Result<Post, ExternalApiErrorCode>> {
-  return fetchJsonPlaceholder(`/posts/${id}`, postSchema, {
+  return requestToJsonPlaceholder(`/posts/${id}`, postSchema, {
     revalidate: POST_REVALIDATE_SECONDS,
   });
 }

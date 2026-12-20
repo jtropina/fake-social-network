@@ -1,6 +1,6 @@
-import type { z } from "zod";
+import { z } from "zod";
 
-import { ok, type Result } from "@/shared/lib/result";
+import { ok, err, type Result } from "@/shared/lib/result";
 import { createUrl, type SearchParams } from "@/shared/lib/url";
 
 import {
@@ -9,6 +9,7 @@ import {
   type ReadRequest,
   type WriteRequest,
 } from "../http/server-fetch";
+import type { Page, PageRequest } from "@/shared/lib/pagination";
 
 const JSON_PLACEHOLDER_URL = new URL("https://jsonplaceholder.typicode.com");
 
@@ -57,16 +58,46 @@ export function createJsonPlaceholderUrl(
   return createUrl(JSON_PLACEHOLDER_URL, path, query);
 }
 
-/** Calls JSONPlaceholder and returns the body checked with the schema. */
-export async function fetchJsonPlaceholder<S extends z.ZodType>(
+/** Calls JSONPlaceholder, returns the body checked with the ItemSchema. */
+export async function requestToJsonPlaceholder<ItemSchema extends z.ZodType>(
   path: string,
-  schema: S,
+  itemSchema: ItemSchema,
   request: ReadRequest | WriteRequest,
-): Promise<Result<z.output<S>, ExternalApiErrorCode>> {
+): Promise<Result<z.output<ItemSchema>, ExternalApiErrorCode>> {
   const response = await fetchOnServer(
     createJsonPlaceholderUrl(path),
-    schema,
+    itemSchema,
     request,
   );
   return response.ok ? ok(response.value.data) : response;
+}
+
+/**
+ * Loads one page of a list, check list items with the ItemSchema
+ * The API always sends X-Total-Count with `_page`,
+ * response without a valid X-Total-Count is invalid.
+ */
+export async function fetchPageFromJsonPlaceholder<
+  ItemSchema extends z.ZodType,
+>(
+  path: string,
+  itemSchema: ItemSchema,
+  pageRequest: PageRequest<JsonPlaceholderListQuery<z.input<ItemSchema>>> &
+    ReadRequest,
+): Promise<Result<Page<z.output<ItemSchema>>, ExternalApiErrorCode>> {
+  const url = createJsonPlaceholderUrl(path, {
+    ...pageRequest.query,
+    _page: pageRequest.page,
+    _limit: pageRequest.pageSize,
+  });
+  const response = await fetchOnServer(url, z.array(itemSchema), {
+    revalidate: pageRequest.revalidate,
+  });
+
+  if (!response.ok) return response;
+
+  const total = response.value.headers.get("X-Total-Count");
+  return total !== null && /^\d+$/.test(total)
+    ? ok({ items: response.value.data, total: Number(total) })
+    : err({ code: "external_api_invalid_response" });
 }
