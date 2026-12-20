@@ -2,7 +2,13 @@
 
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useCallback, useId, useMemo } from "react";
+import {
+  type KeyboardEvent,
+  useActionState,
+  useCallback,
+  useId,
+  useMemo,
+} from "react";
 import {
   Form as AriaForm,
   type FormProps as AriaFormProps,
@@ -29,6 +35,16 @@ const INITIAL_STATE = {
   isFailed: false,
   draft: EMPTY_DRAFT,
 } as const satisfies CommentFormState;
+
+/** Enter in the title field doesn't submit: only the submit button does */
+function preventEnterSubmit(
+  event: Pick<KeyboardEvent, "key" | "nativeEvent" | "preventDefault">,
+) {
+  // Enter that confirms an input method (IME) candidate stays as is
+  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+    event.preventDefault();
+  }
+}
 
 function getFieldText(formData: FormData, field: keyof CommentFormValues) {
   const value = formData.get(field);
@@ -106,6 +122,7 @@ export function CommentForm({
         isReadOnly={isPending}
         isRequired
         validate={fieldValidators.name}
+        onKeyDown={preventEnterSubmit}
       />
       <TextField
         name="body"
