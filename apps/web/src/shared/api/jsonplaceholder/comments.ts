@@ -17,7 +17,7 @@ type PostCommentInput = Omit<PostComment, "postId" | "id">;
 
 /**
  * `GET /posts/{id}/comments`
- * (an empty list for a missing post, so check the post itself)
+ * Returns an empty list for a missing post.
  */
 export function fetchPostComments(
   postId: number,
@@ -31,7 +31,7 @@ export function fetchPostComments(
 
 /**
  * `POST /posts/{id}/comments`
- * (the API doesn't store the comment)
+ * Doesn't store the comment.
  */
 export function addPostComment(
   postId: number,
