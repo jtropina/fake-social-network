@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Comment } from "@/entities/comment";
 
 import { COMMENT_TEXT_MIN_LENGTH } from "../config/comment-form";
+import { toSafeText } from "./safe-text";
 
 /**
  * Dictionary keys of the "required" error, by form field (POST-5).
@@ -36,13 +37,20 @@ const ERROR_KEYS: readonly CommentFormErrorKey[] = [
 const LINK_PATTERN = /\b(?:[a-z][\d+.a-z-]*:\/\/|mailto:|www\.)\S/iu;
 
 /**
- * Create a schema of comment text: trimmed, required, long enough, no links.
+ * Create a schema of comment text: safe, trimmed, required, long enough, no links.
+ * - normalize() joins a letter and its accent into one character
+ *   ("e\u0301" -> "é")
+ * - toSafeText() removes hidden chars: control (\n, \r, etc.), bidirectional
+ *   (Right-to-Left text mark), zero-width
+ * - toSafeText() turns all line break types into `\n`
  * - Checks go in this order, the first failed one is shown.
  * @param requiredError - dictionary key for a missing, non-string or blank value
  */
 function createTextSchema(requiredError: CommentFormErrorKey) {
   return z
     .string({ error: requiredError })
+    .normalize()
+    .overwrite(toSafeText)
     .trim()
     .min(1, { error: requiredError })
     .min(COMMENT_TEXT_MIN_LENGTH, { error: "tooShort" })

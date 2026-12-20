@@ -54,6 +54,18 @@ describe("parseCommentForm", () => {
     ).toEqual({ ok: true, values: VALID_VALUES });
   });
 
+  it("returns safe values: no hidden characters, composed accents", () => {
+    expect(
+      parseCommentForm({
+        name: "Caf\u0065\u0301 \u202Etxt",
+        body: "<b>Hi</b>\u200B\r\nthere",
+      }),
+    ).toEqual({
+      ok: true,
+      values: { name: "Caf\u00E9 txt", body: "<b>Hi</b>\nthere" },
+    });
+  });
+
   it("drops fields the form doesn't have", () => {
     expect(parseCommentForm({ ...VALID_VALUES, email: "a@b.c" })).toEqual({
       ok: true,
@@ -126,9 +138,12 @@ describe("getCommentFieldError", () => {
       expect(getCommentFieldError(field, "  text  ")).toBeNull();
     });
 
-    it.each(["", "   "])("returns %j error key when %j", (value) => {
-      expect(getCommentFieldError(field, value)).toBe(errorKey);
-    });
+    it.each(["", "   ", "\u200B\uFEFF", " \u202E\u0000 "])(
+      "returns the required error key when %j",
+      (value) => {
+        expect(getCommentFieldError(field, value)).toBe(errorKey);
+      },
+    );
 
     it("returns null at the minimum length", () => {
       expect(getCommentFieldError(field, " ab ")).toBeNull();
