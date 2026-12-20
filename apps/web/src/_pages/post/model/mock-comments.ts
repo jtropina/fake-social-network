@@ -27,7 +27,6 @@ export const MOCK_COMMENTS = [
       type: "user",
       userId: 3,
       name: "Clementine Bauch",
-      email: "Nathan@yesenia.net",
     },
   },
   {
@@ -42,7 +41,6 @@ export const MOCK_COMMENTS = [
       type: "user",
       userId: currentUser.id,
       name: currentUser.name,
-      email: currentUser.email,
     },
   },
   {

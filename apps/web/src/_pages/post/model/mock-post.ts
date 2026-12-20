@@ -1,5 +1,5 @@
 import type { Post } from "@/entities/post";
-import type { User } from "@/entities/user";
+import type { PublicUser } from "@/entities/user";
 
 // Every post page shows this post until the API is wired
 export const MOCK_POST = {
@@ -12,5 +12,4 @@ export const MOCK_POST = {
 export const MOCK_POST_AUTHOR = {
   id: 2,
   name: "Ervin Howell",
-  email: "Shanna@melissa.tv",
-} as const satisfies User;
+} as const satisfies PublicUser;

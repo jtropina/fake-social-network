@@ -13,7 +13,6 @@ const MOCK_FEED_POST = {
   author: {
     id: 2,
     name: "Ervin Howell",
-    email: "Shanna@melissa.tv",
   },
 } as const satisfies ComponentProps<typeof PostFeed>["posts"][number];
 
