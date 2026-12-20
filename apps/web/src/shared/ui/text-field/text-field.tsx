@@ -1,5 +1,6 @@
 "use client";
 
+import type { InputEventHandler } from "react";
 import {
   FieldError as AriaFieldError,
   Group as AriaGroup,
@@ -24,6 +25,18 @@ type TextFieldLabelProps = {
 type TextFieldUnlabeledProps = {
   label?: never;
   "aria-label": string;
+};
+
+/**
+ * Update a shown error while typing (it disappears once the value is valid)
+ * - React Aria shows errors only on a native change event (leaving the field)
+ *   and on submit: dispatch that event on each input while the field is invalid
+ * - A valid field still gets its first error only on leaving it
+ */
+const updateShownError: InputEventHandler<HTMLElement> = (event) => {
+  if (event.currentTarget.getAttribute("aria-invalid") === "true") {
+    event.currentTarget.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 };
 
 const CONTROL_CLASS_NAME =
@@ -68,6 +81,7 @@ export function TextField({
               <AriaTextArea
                 {...placeholderProps}
                 rows={TEXT_AREA_ROWS}
+                onInput={updateShownError}
                 style={TEXT_AREA_STYLE}
                 className={cn(
                   CONTROL_CLASS_NAME,
@@ -75,7 +89,11 @@ export function TextField({
                 )}
               />
             ) : (
-              <AriaInput {...placeholderProps} className={CONTROL_CLASS_NAME} />
+              <AriaInput
+                {...placeholderProps}
+                onInput={updateShownError}
+                className={CONTROL_CLASS_NAME}
+              />
             )}
           </AriaGroup>
           <AriaFieldError
