@@ -10,6 +10,8 @@ import {
 const EXPECTED_STATUS = {
   not_found: 404,
   invalid_input: 400,
+  unauthorized: 401,
+  forbidden: 403,
   external_api_timeout: 504,
   external_api_unavailable: 502,
   external_api_invalid_response: 502,
