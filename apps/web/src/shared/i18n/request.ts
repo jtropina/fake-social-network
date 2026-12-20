@@ -1,6 +1,6 @@
 import type { Messages } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { LOCALE_COOKIE, type Locale, TIME_ZONE } from "./config";
 import { parseLocale } from "./locale";
@@ -17,8 +17,12 @@ const DICTIONARIES = {
 } satisfies Record<Locale, () => Promise<{ default: Dictionary }>>;
 
 // next-intl reads this per request, both on the server and for the browser.
+// Locale: the chosen one from the cookie, else the browser's preferred one.
 export default getRequestConfig(async () => {
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const locale = parseLocale(
+    (await cookies()).get(LOCALE_COOKIE)?.value,
+    (await headers()).get("accept-language"),
+  );
   const { default: messages } = await DICTIONARIES[locale]();
   return {
     locale,
