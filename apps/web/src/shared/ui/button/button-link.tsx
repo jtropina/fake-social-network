@@ -1,6 +1,10 @@
 "use client";
 
-import { Link as AriaLink, type LinkProps } from "react-aria-components";
+import {
+  composeRenderProps,
+  Link as AriaLink,
+  type LinkProps,
+} from "react-aria-components";
 import {
   ButtonTemplate,
   type ButtonTemplateProps,
@@ -15,7 +19,9 @@ export function ButtonLink({
   return (
     <AriaLink
       {...props}
-      className={getButtonClassName(children === undefined, className)}
+      className={composeRenderProps(className, (userClassName) =>
+        getButtonClassName(children === undefined, userClassName),
+      )}
     >
       <ButtonTemplate isPending={false} {...props}>
         {children}
