@@ -2,7 +2,9 @@ import type { Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Schibsted_Grotesk } from "next/font/google";
 import { currentUser, UserBadge } from "@/entities/user";
+import { hasSession } from "@/entities/user/index.server";
 import { LocaleSelect } from "@/features/locale-select";
+import { LoginButton } from "@/features/session";
 import { ThemeToggle } from "@/features/theme-toggle";
 import { SITE_NAME_ACCENT, SITE_NAME_REST } from "@/shared/config";
 import { ToastRegion } from "@/shared/ui/toast";
@@ -26,6 +28,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const t = await getTranslations("Toast");
+  const isLoggedIn = await hasSession();
 
   return (
     <html
@@ -44,13 +47,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 >
                   <LocaleSelect />
                   <ThemeToggle />
-                  {currentUser && (
+                  {isLoggedIn ? (
                     <UserBadge
                       type="user"
                       userId={currentUser.id}
                       name={currentUser.name}
                       email={currentUser.email}
                     />
+                  ) : (
+                    <LoginButton />
                   )}
                 </Header>
                 {children}

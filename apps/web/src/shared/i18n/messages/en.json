@@ -48,6 +48,10 @@
   "User": {
     "guestName": "Guest {username}"
   },
+  "Session": {
+    "logIn": "Log in",
+    "logInError": "Couldn’t log in. Try again."
+  },
   "Toast": {
     "regionLabel": "Notifications",
     "close": "Close"
