@@ -52,7 +52,13 @@
     "bodyLabel": "Comment",
     "bodyPlaceholder": "Write a comment…",
     "submit": "Post comment",
-    "emailWillBeShown": "Your email will be shown."
+    "emailWillBeShown": "Your email will be shown.",
+    "errors": {
+      "nameRequired": "Add a title.",
+      "bodyRequired": "Write your comment.",
+      "tooShort": "Enter at least {min, number} characters.",
+      "linkNotAllowed": "Remove the link: links aren’t allowed."
+    }
   },
   "User": {
     "guestName": "Guest {username}"

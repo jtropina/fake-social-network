@@ -52,7 +52,13 @@
     "bodyLabel": "Комментарий",
     "bodyPlaceholder": "Напишите комментарий…",
     "submit": "Отправить",
-    "emailWillBeShown": "Ваш email будет виден после отправки комментария."
+    "emailWillBeShown": "Ваш email будет виден после отправки комментария.",
+    "errors": {
+      "nameRequired": "Добавьте заголовок.",
+      "bodyRequired": "Напишите комментарий.",
+      "tooShort": "Введите не меньше {min, number} символов.",
+      "linkNotAllowed": "Уберите ссылку: ссылки добавлять нельзя."
+    }
   },
   "User": {
     "guestName": "Гость {username}"

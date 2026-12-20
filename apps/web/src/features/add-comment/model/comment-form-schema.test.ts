@@ -1,0 +1,157 @@
+import { describe, expect, expectTypeOf, it } from "vitest";
+
+import type { Comment } from "@/entities/comment";
+
+import {
+  type CommentFormErrorKey,
+  type CommentFormValues,
+  getCommentFieldError,
+  parseCommentForm,
+} from "./comment-form-schema";
+
+// Comment form text: required, not shorter than this, without links
+const TOO_SHORT_VALUES = ["a", "  a  ", "\n1\t"];
+
+const LINK_VALUES = [
+  "https://example.com",
+  "See http://example.com/page for details",
+  "HTTPS://EXAMPLE.COM",
+  "ftp://files.example.com",
+  "www.example.com",
+  "Visit WWW.example.com",
+  "mailto:someone@example.com",
+];
+
+// Not clickable: spaces break the link (allowed on purpose)
+const BROKEN_LINK_VALUES = [
+  "https:// example.com",
+  "www. example.com",
+  "example . com",
+  "I like http and www",
+  "Read the docs, e.g. the guide",
+];
+
+const VALID_VALUES = {
+  name: "Great post",
+  body: "Thanks for sharing.",
+} satisfies CommentFormValues;
+
+const FIELD_CASES = [
+  { field: "name", errorKey: "nameRequired" },
+  { field: "body", errorKey: "bodyRequired" },
+] as const satisfies readonly {
+  field: keyof CommentFormValues;
+  errorKey: CommentFormErrorKey;
+}[];
+
+describe("parseCommentForm", () => {
+  it("returns trimmed values", () => {
+    expect(
+      parseCommentForm({
+        name: `  ${VALID_VALUES.name}\n`,
+        body: `\t${VALID_VALUES.body}  `,
+      }),
+    ).toEqual({ ok: true, values: VALID_VALUES });
+  });
+
+  it("drops fields the form doesn't have", () => {
+    expect(parseCommentForm({ ...VALID_VALUES, email: "a@b.c" })).toEqual({
+      ok: true,
+      values: VALID_VALUES,
+    });
+  });
+
+  describe.each(FIELD_CASES)("$field", ({ field, errorKey }) => {
+    const expectedResult = { ok: false, fieldErrors: { [field]: errorKey } };
+
+    it.each([
+      ["empty", ""],
+      ["whitespace-only", " \n\t "],
+      ["not a string", 42],
+      ["null", null],
+    ])("is required when %s", (_case, value) => {
+      expect(parseCommentForm({ ...VALID_VALUES, [field]: value })).toEqual(
+        expectedResult,
+      );
+    });
+
+    it("is required when missing", () => {
+      const { [field]: _missing, ...otherValues } = VALID_VALUES;
+
+      expect(parseCommentForm(otherValues)).toEqual(expectedResult);
+    });
+  });
+
+  describe.each(FIELD_CASES)("$field", ({ field }) => {
+    it.each(TOO_SHORT_VALUES)("is too short when %j", (value) => {
+      expect(parseCommentForm({ ...VALID_VALUES, [field]: value })).toEqual({
+        ok: false,
+        fieldErrors: { [field]: "tooShort" },
+      });
+    });
+
+    it.each(LINK_VALUES)("doesn't allow a link in %j", (value) => {
+      expect(parseCommentForm({ ...VALID_VALUES, [field]: value })).toEqual({
+        ok: false,
+        fieldErrors: { [field]: "linkNotAllowed" },
+      });
+    });
+  });
+
+  it("returns an error for every invalid field", () => {
+    expect(parseCommentForm({ name: " ", body: "" })).toEqual({
+      ok: false,
+      fieldErrors: { name: "nameRequired", body: "bodyRequired" },
+    });
+  });
+
+  it.each([null, undefined, "text"])(
+    "requires every field when the input is %s",
+    (input) => {
+      expect(parseCommentForm(input)).toEqual({
+        ok: false,
+        fieldErrors: { name: "nameRequired", body: "bodyRequired" },
+      });
+    },
+  );
+});
+
+describe("getCommentFieldError", () => {
+  describe.each(FIELD_CASES)("$field", ({ field, errorKey }) => {
+    it("returns null when filled", () => {
+      expect(getCommentFieldError(field, VALID_VALUES[field])).toBeNull();
+    });
+
+    it("returns null when filled with spaces around", () => {
+      expect(getCommentFieldError(field, "  text  ")).toBeNull();
+    });
+
+    it.each(["", "   "])("returns %j error key when %j", (value) => {
+      expect(getCommentFieldError(field, value)).toBe(errorKey);
+    });
+
+    it("returns null at the minimum length", () => {
+      expect(getCommentFieldError(field, " ab ")).toBeNull();
+    });
+
+    it.each(TOO_SHORT_VALUES)("returns tooShort when %j", (value) => {
+      expect(getCommentFieldError(field, value)).toBe("tooShort");
+    });
+
+    it.each(LINK_VALUES)("returns linkNotAllowed when %j", (value) => {
+      expect(getCommentFieldError(field, value)).toBe("linkNotAllowed");
+    });
+
+    it.each(BROKEN_LINK_VALUES)("returns null when %j", (value) => {
+      expect(getCommentFieldError(field, value)).toBeNull();
+    });
+  });
+});
+
+describe("types", () => {
+  it("keeps the form fields in sync with Comment", () => {
+    expectTypeOf<CommentFormValues>().toEqualTypeOf<
+      Pick<Comment, keyof CommentFormValues>
+    >();
+  });
+});
