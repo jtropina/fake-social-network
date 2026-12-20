@@ -45,6 +45,23 @@
     "deleteLabel": "Delete comment",
     "deleteUnavailable": "Deleting comments isn’t available yet"
   },
+  "CommentForm": {
+    "formLabel": "Add a comment",
+    "nameLabel": "Title",
+    "namePlaceholder": "What’s your comment about?",
+    "bodyLabel": "Comment",
+    "bodyPlaceholder": "Write a comment…",
+    "submit": "Post comment",
+    "submitting": "Posting…",
+    "sendFailed": "Comment wasn’t sent. Please try again.",
+    "emailWillBeShown": "Your email will be shown.",
+    "errors": {
+      "nameRequired": "Add a title.",
+      "bodyRequired": "Write your comment.",
+      "tooShort": "Enter at least {min, number} characters.",
+      "linkNotAllowed": "Remove the link: links aren’t allowed."
+    }
+  },
   "User": {
     "guestName": "Guest {username}"
   },

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  composeRenderProps,
   Link as AriaLink,
   type LinkProps as AriaLinkProps,
 } from "react-aria-components";
@@ -49,7 +50,6 @@ export function UserBadge({
   const isEmailVisible = isGuest;
 
   const sizeClassNames = SIZE_CLASS_NAMES[size];
-  const rootClassName = cn(BASE_CLASS_NAME, LINK_CLASS_NAME, className);
 
   const username = email.split("@")[0] ?? "";
 
@@ -82,7 +82,13 @@ export function UserBadge({
   );
 
   return (
-    <AriaLink {...props} className={rootClassName} href={href}>
+    <AriaLink
+      {...props}
+      className={composeRenderProps(className, (userClassName) =>
+        cn(BASE_CLASS_NAME, LINK_CLASS_NAME, userClassName),
+      )}
+      href={href}
+    >
       {content}
     </AriaLink>
   );

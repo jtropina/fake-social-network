@@ -1,6 +1,9 @@
 "use client";
 
-import { Button as AriaButton } from "react-aria-components";
+import {
+  Button as AriaButton,
+  composeRenderProps,
+} from "react-aria-components";
 import {
   ButtonTemplate,
   type ButtonTemplateProps,
@@ -17,7 +20,9 @@ export function Button({
     <AriaButton
       {...props}
       isPending={isPending}
-      className={getButtonClassName(props.children === undefined, className)}
+      className={composeRenderProps(className, (userClassName) =>
+        getButtonClassName(props.children === undefined, userClassName),
+      )}
     >
       <ButtonTemplate isPending={isPending} {...props} />
     </AriaButton>

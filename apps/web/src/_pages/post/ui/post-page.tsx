@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { PageContainer } from "@/shared/ui/page-container";
-import { CommentList } from "@/widgets/comment-list";
 import { MOCK_COMMENTS } from "../model/mock-comments";
 import { MOCK_POST, MOCK_POST_AUTHOR } from "../model/mock-post";
 import { PostHeader } from "./post-header";
-import { PostTabs } from "./post-tabs";
+import { PostTabsWithComments } from "./post-tabs-with-comments";
 
 /**
  * Layout of both post URLs: it stays mounted when the tab changes
@@ -15,12 +14,12 @@ export function PostPage({ children }: { children: ReactNode }) {
     <PageContainer>
       <article className="rounded-card border border-border-light bg-background-secondary px-post-inline py-post-block">
         <PostHeader title={MOCK_POST.title} author={MOCK_POST_AUTHOR} />
-        <PostTabs
+        <PostTabsWithComments
+          postId={MOCK_POST.id}
           postPanel={
             <p className="max-w-[62ch] whitespace-pre-line">{MOCK_POST.body}</p>
           }
-          commentsPanel={<CommentList comments={MOCK_COMMENTS} />}
-          commentCount={MOCK_COMMENTS.length}
+          initialComments={MOCK_COMMENTS}
         />
       </article>
       {children}

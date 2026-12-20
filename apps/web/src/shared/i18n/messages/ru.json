@@ -45,6 +45,23 @@
     "deleteLabel": "Удалить комментарий",
     "deleteUnavailable": "Удаление комментариев пока недоступно"
   },
+  "CommentForm": {
+    "formLabel": "Новый комментарий",
+    "nameLabel": "Заголовок",
+    "namePlaceholder": "О чём ваш комментарий?",
+    "bodyLabel": "Комментарий",
+    "bodyPlaceholder": "Напишите комментарий…",
+    "submit": "Отправить",
+    "submitting": "Отправка…",
+    "sendFailed": "Комментарий не отправлен. Попробуйте ещё раз.",
+    "emailWillBeShown": "Ваш email будет виден после отправки комментария.",
+    "errors": {
+      "nameRequired": "Добавьте заголовок.",
+      "bodyRequired": "Напишите комментарий.",
+      "tooShort": "Введите не меньше {min, number} символов.",
+      "linkNotAllowed": "Уберите ссылку: ссылки добавлять нельзя."
+    }
+  },
   "User": {
     "guestName": "Гость {username}"
   },
