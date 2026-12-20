@@ -19,6 +19,7 @@ export default defineConfig([
       "./src/entities/comment/**",
       "./src/widgets/post-feed/**",
       "./src/widgets/comment-list/**",
+      "./src/features/add-comment/**",
     ],
     rules: { "fsd/insignificant-slice": "off" },
   },

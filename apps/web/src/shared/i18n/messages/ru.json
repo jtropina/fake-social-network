@@ -45,6 +45,15 @@
     "deleteLabel": "Удалить комментарий",
     "deleteUnavailable": "Удаление комментариев пока недоступно"
   },
+  "CommentForm": {
+    "formLabel": "Новый комментарий",
+    "nameLabel": "Заголовок",
+    "namePlaceholder": "О чём ваш комментарий?",
+    "bodyLabel": "Комментарий",
+    "bodyPlaceholder": "Напишите комментарий…",
+    "submit": "Отправить",
+    "emailWillBeShown": "Ваш email будет виден после отправки комментария."
+  },
   "User": {
     "guestName": "Гость {username}"
   },
