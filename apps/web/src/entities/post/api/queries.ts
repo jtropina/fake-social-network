@@ -1,8 +1,9 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
-import { fetchInBrowser, type Page, type Post } from "@/shared/api";
+import { fetchInBrowser, type Post } from "@/shared/api";
+import { getNextPage, type Page } from "@/shared/lib/pagination";
 
-import { getNextPostsPage } from "../model/posts-page";
+import { POSTS_PAGE_SIZE } from "../config/constants";
 import { createPostsRoutePath } from "./posts-route";
 
 const POSTS_KEY = ["posts"] as const;
@@ -24,7 +25,10 @@ export const postQueries = {
         ),
       initialPageParam: 1,
       getNextPageParam: (lastPage, _allPages, lastPageParam) =>
-        getNextPostsPage(lastPageParam, lastPage.total),
+        getNextPage(
+          { page: lastPageParam, pageSize: POSTS_PAGE_SIZE },
+          lastPage.total,
+        ),
       staleTime: POSTS_FEED_STALE_TIME_MS,
       gcTime: POSTS_FEED_GC_TIME_MS,
     }),

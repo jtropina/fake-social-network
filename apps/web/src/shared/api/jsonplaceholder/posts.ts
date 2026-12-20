@@ -1,8 +1,9 @@
+import type { Page, PageQuery } from "@/shared/lib/pagination";
 import type { Result } from "@/shared/lib/result";
 
 import type { ExternalApiErrorCode } from "../http/server-fetch";
 import { fetchJsonPlaceholder } from "./client";
-import { fetchJsonPlaceholderPage, type Page, type PageQuery } from "./page";
+import { fetchJsonPlaceholderPage } from "./page";
 import { type Post, postSchema } from "./schemas";
 
 const POSTS_PAGE_REVALIDATE_SECONDS = 600;

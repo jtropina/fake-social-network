@@ -1,30 +1,14 @@
 import { z } from "zod";
 
+import type { Page, PageRequest } from "@/shared/lib/pagination";
 import { err, ok, type Result } from "@/shared/lib/result";
 
-import { type ExternalApiErrorCode, fetchOnServer } from "../http/server-fetch";
+import {
+  type ExternalApiErrorCode,
+  fetchOnServer,
+  type ReadRequest,
+} from "../http/server-fetch";
 import { createJsonPlaceholderUrl, type JsonPlaceholderFilter } from "./client";
-
-/**
- * @prop total - records in the whole filtered list
- */
-export type Page<T> = { items: T[]; total: number };
-
-/**
- * @prop page - page number, from 1
- * @prop pageSize - records per page
- */
-export type PageQuery = { page: number; pageSize: number };
-
-/**
- * A page of records of type T, as the API sends them
- * @prop query - filters (see JsonPlaceholderFilter)
- * @prop revalidate - see ReadRequest
- */
-type PageRequest<T> = PageQuery & {
-  query?: JsonPlaceholderFilter<T>;
-  revalidate: number;
-};
 
 /**
  * Loads one page of a list
@@ -34,7 +18,12 @@ type PageRequest<T> = PageQuery & {
 export async function fetchJsonPlaceholderPage<S extends z.ZodType>(
   path: string,
   itemSchema: S,
-  { page, pageSize, query, revalidate }: PageRequest<z.input<S>>,
+  {
+    page,
+    pageSize,
+    query,
+    revalidate,
+  }: PageRequest<JsonPlaceholderFilter<z.input<S>>> & ReadRequest,
 ): Promise<Result<Page<z.output<S>>, ExternalApiErrorCode>> {
   const url = createJsonPlaceholderUrl(path, {
     ...query,

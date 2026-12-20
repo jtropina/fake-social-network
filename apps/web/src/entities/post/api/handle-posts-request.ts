@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { createErrorResponse, fetchPostsPage } from "@/shared/api/index.server";
 
-import { POSTS_PAGE_SIZE } from "../model/posts-page";
+import { POSTS_PAGE_SIZE } from "../config/constants";
 import type { PostsRouteQuery } from "./posts-route";
 
 // Only stops absurd numbers (JSONPlaceholder has 100 posts).
