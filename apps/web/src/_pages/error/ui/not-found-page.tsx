@@ -1,15 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/shared/ui/button";
 import { ErrorPage } from "@/shared/ui/error-page";
 import { PageContainer } from "@/shared/ui/page-container";
-import { errorStrings } from "./strings";
 
-export function NotFoundPage() {
+export async function NotFoundPage() {
+  const t = await getTranslations("Error");
+
   return (
     <PageContainer>
       <ErrorPage
         code={404}
-        {...errorStrings.notFound}
-        actions={<ButtonLink href="/">{errorStrings.homeLink}</ButtonLink>}
+        title={t("notFound.title")}
+        text={t("notFound.text")}
+        actions={<ButtonLink href="/">{t("homeLink")}</ButtonLink>}
       />
     </PageContainer>
   );

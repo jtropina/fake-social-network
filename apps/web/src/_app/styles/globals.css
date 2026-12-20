@@ -7,6 +7,7 @@
 @theme static {
   --color-background-primary: var(--color-stone-100);
   --color-background-secondary: var(--color-stone-50);
+  --color-background-hover: var(--color-stone-200);
   --color-text-primary: var(--color-stone-900);
   --color-text-secondary: var(--color-stone-600);
   --color-border-light: var(--color-stone-200);
@@ -55,6 +56,8 @@
   --size-avatar-large: var(--spacing-48);
   --size-touch-target: var(--spacing-48);
   --height-header: var(--spacing-64);
+  /* 40px of content and a 1px border on each side */
+  --height-control: calc(var(--spacing-40) + 2px);
 
   --text-heading-primary: var(--text-4xl);
   --text-heading-primary--line-height: 1.2;
@@ -87,6 +90,7 @@
 .dark {
   --color-background-primary: var(--color-stone-950);
   --color-background-secondary: var(--color-stone-900);
+  --color-background-hover: var(--color-stone-700);
   --color-text-primary: var(--color-stone-100);
   --color-text-secondary: var(--color-stone-400);
   --color-border-light: var(--color-stone-800);

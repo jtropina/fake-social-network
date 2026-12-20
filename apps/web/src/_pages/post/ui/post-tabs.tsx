@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 import {
@@ -11,7 +12,6 @@ import {
 } from "react-aria-components";
 import { ROUTES } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
-import { postPageStrings } from "./strings";
 
 const TAB_CLASS_NAME =
   "relative -mb-px inline-flex min-h-touch-target cursor-pointer items-center gap-8 px-12 py-8 rounded-t-link-focus border-b-3 border-transparent font-semibold whitespace-nowrap text-text-secondary outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent data-hovered:text-text-primary data-hovered:not-data-selected:border-accent/40 data-selected:border-accent data-selected:text-text-primary data-disabled:cursor-not-allowed data-disabled:opacity-60";
@@ -39,6 +39,7 @@ export function PostTabs({
   commentsPanel: ReactNode;
   commentCount?: number;
 }) {
+  const t = useTranslations("Post");
   const { id } = useParams<{ id: string }>();
   const postId = Number(id);
   const selectedKey: PostTabId =
@@ -47,7 +48,7 @@ export function PostTabs({
   return (
     <AriaTabs {...props} selectedKey={selectedKey}>
       <TabList
-        aria-label={postPageStrings.tabsLabel}
+        aria-label={t("tabsLabel")}
         className="flex gap-24 border-b border-border-light"
       >
         <Tab
@@ -56,7 +57,7 @@ export function PostTabs({
           routerOptions={TAB_ROUTER_OPTIONS}
           className={TAB_CLASS_NAME}
         >
-          {postPageStrings.postTab}
+          {t("postTab")}
         </Tab>
         <Tab
           id="comments"
@@ -64,7 +65,7 @@ export function PostTabs({
           routerOptions={TAB_ROUTER_OPTIONS}
           className={TAB_CLASS_NAME}
         >
-          {postPageStrings.commentsTab}{" "}
+          {t("commentsTab")}{" "}
           {commentCount !== undefined && <Badge>{commentCount}</Badge>}
         </Tab>
       </TabList>
