@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import type { Comment } from "@/entities/comment";
+import { toSafeText } from "@/shared/lib/text";
 
 import { COMMENT_TEXT_MIN_LENGTH } from "../config/comment-form";
-import { toSafeText } from "./safe-text";
 
 /**
  * Dictionary keys of the "required" error, by form field (POST-5).
