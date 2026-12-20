@@ -1,7 +1,17 @@
-import { type AppError, isErrorCode } from "@/shared/lib/errors";
+import {
+  type AppError,
+  type ErrorCode,
+  isErrorCode,
+} from "@/shared/lib/errors";
 
 // Longer than the server's own timeout for the external API it calls.
 const APP_REQUEST_TIMEOUT_MS = 10_000;
+export const MAX_REQUEST_RETRIES = 3;
+
+const TRANSIENT_CODES: ReadonlySet<ErrorCode> = new Set([
+  "external_api_timeout",
+  "external_api_unavailable",
+] satisfies ErrorCode[]);
 
 /**
  * An expected error from a route handler of the app
@@ -54,4 +64,15 @@ export async function fetchInBrowser<T>(
   const body: unknown = await response.json();
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the route handler is part of the app, and T is its response type
   return body as T;
+}
+
+/**
+ * Retries only a failure that can pass:
+ * a timeout, an unavailable external API, a network failure
+ */
+export function canRetryRequest(failureCount: number, error: unknown): boolean {
+  if (failureCount >= MAX_REQUEST_RETRIES) return false;
+  return error instanceof AppRequestError
+    ? TRANSIENT_CODES.has(error.error.code)
+    : true;
 }

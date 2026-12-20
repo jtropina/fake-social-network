@@ -1,1 +1,1 @@
-export { fetchInBrowser } from "./http/browser-fetch";
+export { canRetryRequest, fetchInBrowser } from "./http/browser-fetch";

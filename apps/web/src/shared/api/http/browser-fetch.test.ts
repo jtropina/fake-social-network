@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { respondToFetch } from "@/shared/lib/test";
 
-import { AppRequestError, fetchInBrowser } from "./browser-fetch";
+import {
+  AppRequestError,
+  canRetryRequest,
+  fetchInBrowser,
+  MAX_REQUEST_RETRIES,
+} from "./browser-fetch";
 import { createErrorResponse } from "./error-response";
 
 // An absolute URL (Node's fetch doesn't resolve a path like the browser).
@@ -54,5 +59,32 @@ describe("fetchInBrowser", () => {
 
     await expect(failure).rejects.toThrow(`status ${status}`);
     await expect(failure).rejects.not.toBeInstanceOf(AppRequestError);
+  });
+});
+
+describe("canRetryRequest", () => {
+  it.each(["external_api_timeout", "external_api_unavailable"] as const)(
+    "retries %s",
+    (code) => {
+      expect(canRetryRequest(0, new AppRequestError({ code }))).toBe(true);
+    },
+  );
+
+  it.each([
+    "not_found",
+    "invalid_input",
+    "external_api_invalid_response",
+  ] as const)("doesn't retry %s", (code) => {
+    expect(canRetryRequest(0, new AppRequestError({ code }))).toBe(false);
+  });
+
+  it("retries a network failure", () => {
+    expect(canRetryRequest(0, new TypeError("Failed to fetch"))).toBe(true);
+  });
+
+  it("stops after the last retry", () => {
+    expect(
+      canRetryRequest(MAX_REQUEST_RETRIES, new TypeError("Failed to fetch")),
+    ).toBe(false);
   });
 });
