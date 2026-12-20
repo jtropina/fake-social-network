@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { POSTS_PAGE_SIZE } from "@/entities/post";
 import { PageContainer } from "@/shared/ui/page-container";
 import { PostFeed } from "@/widgets/post-feed";
-import { FEED_PAGE_SIZE } from "../config/feed";
 import { MOCK_FEED_POSTS } from "../model/mock-feed-posts";
 import { homePageStrings } from "./strings";
 
 export function HomePage() {
-  const [shownPostCount, setShownPostCount] = useState(FEED_PAGE_SIZE);
+  const [shownPostCount, setShownPostCount] = useState(POSTS_PAGE_SIZE);
 
   const showMorePosts = useCallback(() => {
-    setShownPostCount((count) => count + FEED_PAGE_SIZE);
+    setShownPostCount((count) => count + POSTS_PAGE_SIZE);
   }, []);
 
   return (
