@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link as AriaLink } from "react-aria-components";
 import { getPostSnippet, type Post } from "@/entities/post";
 import { ROUTES } from "@/shared/config";
 import { cn } from "@/shared/lib/style";
 import { type User, UserBadge } from "@/entities/user";
-import { postFeedStrings } from "./strings";
 
 /**
  * @param mode - snippet: the first words of the text; full: the whole text
@@ -22,12 +22,16 @@ export function PostCard({
   mode: "snippet" | "full";
   headingLevel?: 2 | 3;
 }) {
+  const t = useTranslations("PostFeed");
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const isSnippet = mode === "snippet";
 
   return (
     <article
-      aria-label={postFeedStrings.getPostCardLabel(author.name, post.title)}
+      aria-label={t("postCardLabel", {
+        authorName: author.name,
+        title: post.title,
+      })}
       className="relative grid grid-cols-[12.5rem_minmax(0,1fr)] items-start gap-24 rounded-card border border-border-light bg-background-secondary px-card-inline py-card-block hover:border-accent motion-safe:transition-[border-color,scale] motion-safe:duration-150 motion-safe:hover:scale-[1.015] @max-xl:flex @max-xl:flex-col @max-xl:items-stretch @max-xl:gap-12"
     >
       <div>

@@ -1,24 +1,27 @@
 "use client";
 
 import { RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ErrorInfo } from "next/error";
 import { Button, ButtonLink } from "@/shared/ui/button";
 import { ErrorPage } from "@/shared/ui/error-page";
 import { PageContainer } from "@/shared/ui/page-container";
-import { errorStrings } from "./strings";
 
 export function ServerErrorPage({ retry }: Pick<ErrorInfo, "retry">) {
+  const t = useTranslations("Error");
+
   return (
     <PageContainer>
       <ErrorPage
         code={500}
-        {...errorStrings.serverError}
+        title={t("serverError.title")}
+        text={t("serverError.text")}
         actions={
           <>
             <Button icon={<RotateCw />} onPress={retry}>
-              {errorStrings.retry}
+              {t("retry")}
             </Button>
-            <ButtonLink href="/">{errorStrings.homeLink}</ButtonLink>
+            <ButtonLink href="/">{t("homeLink")}</ButtonLink>
           </>
         }
       />

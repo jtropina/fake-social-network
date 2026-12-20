@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Link as AriaLink,
   type LinkProps as AriaLinkProps,
@@ -7,7 +8,6 @@ import {
 import { ROUTES } from "@/shared/config";
 import { cn } from "@/shared/lib/style";
 import { Avatar, type AvatarSize } from "./avatar";
-import { userStrings } from "./strings";
 import type { User, UserRole } from "@/entities/user";
 
 const SIZE_CLASS_NAMES = {
@@ -44,13 +44,14 @@ export function UserBadge({
   className,
   ...props
 }: UserBadgeProps) {
+  const t = useTranslations("User");
   const isGuest = type === "guest";
   const isEmailVisible = isGuest;
 
   const sizeClassNames = SIZE_CLASS_NAMES[size];
   const rootClassName = cn(BASE_CLASS_NAME, LINK_CLASS_NAME, className);
 
-  const username = email.split("@")[0];
+  const username = email.split("@")[0] ?? "";
 
   const href = isGuest ? `mailto:${email}` : ROUTES.users.profile(userId);
 
@@ -69,7 +70,7 @@ export function UserBadge({
             "underline-offset-3 group-data-hovered/badge:text-accent group-data-hovered/badge:underline group-data-focus-visible/badge:text-accent group-data-focus-visible/badge:underline",
           )}
         >
-          {isGuest ? `${userStrings.guestTag} ${username}` : name}
+          {isGuest ? t("guestName", { username }) : name}
         </span>
         {isEmailVisible && email && (
           <span className="text-sm wrap-anywhere text-text-secondary">
