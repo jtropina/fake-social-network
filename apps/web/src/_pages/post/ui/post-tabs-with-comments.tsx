@@ -6,6 +6,7 @@ import {
   useCallback,
   useState,
 } from "react";
+import type { Comment } from "@/entities/comment";
 import type { Post } from "@/entities/post";
 import { currentUser } from "@/entities/user";
 import { CommentForm, sendComment } from "@/features/add-comment";
@@ -23,7 +24,7 @@ const CURRENT_USER_AUTHOR = {
 
 /**
  * Post tabs with the comment form and list: a posted comment goes to the end
- * of the list, and the Comments tab badge counts it
+ * of the list, gets focus and a highlight, and the Comments tab badge counts it
  * @param postId - post to comment on
  * @param postPanel - content of the Post tab
  * @param initialComments - comments when the page opens
@@ -38,6 +39,7 @@ export function PostTabsWithComments({
   initialComments: readonly CommentEntry[];
 }) {
   const [comments, setComments] = useState(initialComments);
+  const [postedCommentId, setPostedCommentId] = useState<Comment["id"]>();
 
   const addComment = useCallback<
     ComponentProps<typeof CommentForm>["onSubmit"]
@@ -54,6 +56,7 @@ export function PostTabsWithComments({
           ...previousComments,
           { comment: result.comment, author: CURRENT_USER_AUTHOR },
         ]);
+        setPostedCommentId(result.comment.id);
       }
 
       return result.ok;
@@ -68,7 +71,12 @@ export function PostTabsWithComments({
         <>
           <CommentForm onSubmit={addComment} />
           <div className="mt-form">
-            <CommentList comments={comments} />
+            <CommentList
+              comments={comments}
+              {...(postedCommentId !== undefined && {
+                postedCommentId,
+              })}
+            />
           </div>
         </>
       }

@@ -1,13 +1,21 @@
 import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ComponentProps, useId } from "react";
+import type { Comment } from "@/entities/comment";
 import { EmptyState } from "@/shared/ui/empty-state";
-import { CommentItem } from "./comment-item";
+import type { CommentItem } from "./comment-item";
+import { CommentListItem } from "./comment-list-item";
 
+/**
+ * @param postedCommentId - the latest comment the user posted: it gets focus
+ * and a fading highlight when it appears
+ */
 export function CommentList({
   comments,
+  postedCommentId,
 }: {
   comments: readonly ComponentProps<typeof CommentItem>[];
+  postedCommentId?: Comment["id"];
 }) {
   const t = useTranslations("CommentList");
   const headingId = useId();
@@ -28,9 +36,11 @@ export function CommentList({
       ) : (
         <ul className="divide-y divide-border-light">
           {comments.map((entry) => (
-            <li key={entry.comment.id} className="py-list-item-divided">
-              <CommentItem {...entry} />
-            </li>
+            <CommentListItem
+              key={entry.comment.id}
+              {...entry}
+              isPosted={entry.comment.id === postedCommentId}
+            />
           ))}
         </ul>
       )}

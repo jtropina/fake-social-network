@@ -70,6 +70,15 @@
 
   --container-page-wide: var(--container-7xl);
   --container-page-narrow: 55.5rem;
+
+  /* Holds the highlight for 2s, then fades it out */
+  --animate-highlight-fade: highlight-fade 1s ease-out 2s forwards;
+
+  @keyframes highlight-fade {
+    to {
+      background-color: transparent;
+    }
+  }
 }
 
 :root {
