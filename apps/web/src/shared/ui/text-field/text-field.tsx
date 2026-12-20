@@ -2,8 +2,8 @@
 
 import type { ReactElement } from "react";
 import {
-  composeRenderProps,
   FieldError as AriaFieldError,
+  Group as AriaGroup,
   Input as AriaInput,
   Label as AriaLabel,
   TextArea as AriaTextArea,
@@ -40,7 +40,6 @@ export function TextField({
   placeholder,
   isMultiline = false,
   errorIcon,
-  className,
   ...props
 }: Omit<AriaTextFieldProps, "children"> & {
   placeholder?: string;
@@ -51,57 +50,63 @@ export function TextField({
   const placeholderProps = placeholder === undefined ? {} : { placeholder };
 
   return (
-    <AriaTextField
-      {...props}
-      className={composeRenderProps(className, (userClassName) =>
-        cn("group", userClassName),
-      )}
-    >
-      <div
-        className={cn(
-          "flex min-h-touch-target cursor-text flex-col rounded-control border border-border-strong bg-background-secondary px-12 has-data-focused:outline-2 has-data-focused:outline-offset-2 has-data-focused:outline-accent has-data-focused:outline-solid group-data-disabled:cursor-not-allowed group-data-disabled:opacity-60 group-data-invalid:border-error",
-          label ? "py-8" : "py-12",
-        )}
-      >
-        {label && (
-          <AriaLabel className="text-xs font-semibold text-text-secondary">
-            {label}
-          </AriaLabel>
-        )}
-        {isMultiline ? (
-          <AriaTextArea
-            {...placeholderProps}
-            rows={TEXT_AREA_ROWS}
-            style={TEXT_AREA_STYLE}
-            className={cn(CONTROL_CLASS_NAME, "resize-y field-sizing-content")}
-          />
-        ) : (
-          <AriaInput {...placeholderProps} className={CONTROL_CLASS_NAME} />
-        )}
-      </div>
-      <AriaFieldError elementType="div" className="mt-8">
-        {({ validationErrors }) => (
-          // Announced as soon as it appears
-          <div
-            role="alert"
-            className="flex items-start gap-8 text-sm font-medium text-error"
-          >
-            {errorIcon && (
-              <span
-                aria-hidden="true"
-                className="flex shrink-0 *:size-icon-small"
-              >
-                {errorIcon}
-              </span>
+    <AriaTextField {...props}>
+      {({ isDisabled, isInvalid }) => (
+        <>
+          {/* States of the whole box, label included: hover, focus inside */}
+          <AriaGroup
+            role="presentation"
+            isDisabled={isDisabled}
+            isInvalid={isInvalid}
+            className={cn(
+              "flex min-h-touch-target cursor-text flex-col rounded-control border border-border-strong bg-background-secondary px-12 ring-accent motion-safe:transition motion-safe:duration-150 not-data-focus-visible:not-data-invalid:data-hovered:border-accent not-data-focus-visible:data-focus-within:ring-1 not-data-focus-visible:data-focus-within:ring-inset not-data-focus-visible:not-data-invalid:data-focus-within:border-accent not-data-invalid:data-focus-visible:border-accent data-focus-visible:outline-2 data-focus-visible:outline-offset-0 not-data-invalid:data-focus-visible:outline-accent data-focus-visible:outline-solid data-disabled:cursor-not-allowed data-disabled:opacity-60 data-invalid:border-error data-invalid:ring-error data-invalid:outline-error",
+              label ? "py-8" : "py-12",
             )}
-            <ul className="list-disc ps-16">
-              {validationErrors.map((error) => (
-                <li key={error}>{error}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </AriaFieldError>
+          >
+            {label && (
+              <AriaLabel className="text-xs font-semibold text-text-secondary">
+                {label}
+              </AriaLabel>
+            )}
+            {isMultiline ? (
+              <AriaTextArea
+                {...placeholderProps}
+                rows={TEXT_AREA_ROWS}
+                style={TEXT_AREA_STYLE}
+                className={cn(
+                  CONTROL_CLASS_NAME,
+                  "resize-y field-sizing-content",
+                )}
+              />
+            ) : (
+              <AriaInput {...placeholderProps} className={CONTROL_CLASS_NAME} />
+            )}
+          </AriaGroup>
+          <AriaFieldError elementType="div" className="mt-8">
+            {({ validationErrors }) => (
+              // Announced as soon as it appears
+              <div
+                role="alert"
+                className="flex items-start gap-8 text-sm font-medium text-error"
+              >
+                {errorIcon && (
+                  <span
+                    aria-hidden="true"
+                    className="flex shrink-0 *:size-icon-small"
+                  >
+                    {errorIcon}
+                  </span>
+                )}
+                <ul className="list-disc ps-16">
+                  {validationErrors.map((error) => (
+                    <li key={error}>{error}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </AriaFieldError>
+        </>
+      )}
     </AriaTextField>
   );
 }
