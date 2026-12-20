@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactElement } from "react";
 import {
   FieldError as AriaFieldError,
   Group as AriaGroup,
@@ -33,18 +32,15 @@ const CONTROL_CLASS_NAME =
 /**
  * Label and text inside one border, the validation error below
  * @param isMultiline - text area that grows with its content
- * @param errorIcon - shown before the error text
  */
 export function TextField({
   label,
   placeholder,
   isMultiline = false,
-  errorIcon,
   ...props
 }: Omit<AriaTextFieldProps, "children"> & {
   placeholder?: string;
   isMultiline?: boolean;
-  errorIcon?: ReactElement;
 } & (TextFieldLabelProps | TextFieldUnlabeledProps)) {
   // Input doesn't accept an undefined placeholder
   const placeholderProps = placeholder === undefined ? {} : { placeholder };
@@ -82,21 +78,13 @@ export function TextField({
               <AriaInput {...placeholderProps} className={CONTROL_CLASS_NAME} />
             )}
           </AriaGroup>
-          <AriaFieldError elementType="div" className="mt-8">
+          <AriaFieldError
+            elementType="div"
+            className="mt-8 text-sm font-medium text-error"
+          >
             {({ validationErrors }) => (
-              // Announced as soon as it appears
-              <div
-                role="alert"
-                className="flex items-start gap-8 text-sm font-medium text-error"
-              >
-                {errorIcon && (
-                  <span
-                    aria-hidden="true"
-                    className="flex shrink-0 *:size-icon-small"
-                  >
-                    {errorIcon}
-                  </span>
-                )}
+              // Announced as soon as it appears (FieldError doesn't take role)
+              <div role="alert">
                 <ul className="list-disc ps-16">
                   {validationErrors.map((error) => (
                     <li key={error}>{error}</li>
