@@ -3,7 +3,12 @@ import type { Result } from "@/shared/lib/result";
 import type { ExternalApiError } from "../http/server-fetch";
 import { fetchJsonPlaceholder } from "./client";
 import { fetchJsonPlaceholderPage, type Page } from "./page";
-import { type Post, postSchema } from "./schemas";
+import {
+  type Post,
+  postSchema,
+  type PostWithAuthor,
+  postWithAuthorSchema,
+} from "./schemas";
 
 const POSTS_PAGE_REVALIDATE_SECONDS = 600;
 const POST_REVALIDATE_SECONDS = 3600;
@@ -19,16 +24,19 @@ export type PostsPageQuery = {
   excludeAuthorId?: number | undefined;
 };
 
-/** `GET /posts`, one page. */
+/**
+ * `GET /posts`, one page, each post with its author
+ * (`_expand=user`: one request instead of a second one for the users)
+ */
 export function fetchPostsPage({
   page,
   limit,
   excludeAuthorId,
-}: PostsPageQuery): Promise<Result<Page<Post>, ExternalApiError>> {
-  return fetchJsonPlaceholderPage("/posts", postSchema, {
+}: PostsPageQuery): Promise<Result<Page<PostWithAuthor>, ExternalApiError>> {
+  return fetchJsonPlaceholderPage("/posts", postWithAuthorSchema, {
     page,
     limit,
-    query: { userId_ne: excludeAuthorId },
+    query: { userId_ne: excludeAuthorId, _expand: "user" },
     revalidate: POSTS_PAGE_REVALIDATE_SECONDS,
   });
 }

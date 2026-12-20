@@ -1,1 +1,4 @@
-export { buildPostResponse } from "./jsonplaceholder/testing/responses";
+export {
+  buildPostResponse,
+  buildUserResponse,
+} from "./jsonplaceholder/testing/responses";

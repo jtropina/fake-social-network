@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { respondToFetch } from "@/shared/lib/test";
 
 import { fetchPost, fetchPostsPage } from "./posts";
-import { buildPostResponse } from "./testing/responses";
+import { buildPostResponse, buildUserResponse } from "./testing/responses";
 
 const API = "https://jsonplaceholder.typicode.com";
 
@@ -16,7 +16,7 @@ describe("fetchPostsPage", () => {
     const query = { page: 2, limit: 12, excludeAuthorId: 1 };
     respondToFetch((request) =>
       request.url ===
-      `${API}/posts?userId_ne=${query.excludeAuthorId}&_page=${query.page}&_limit=${query.limit}`
+      `${API}/posts?userId_ne=${query.excludeAuthorId}&_expand=user&_page=${query.page}&_limit=${query.limit}`
         ? Response.json([], { headers: { "X-Total-Count": "90" } })
         : undefined,
     );
@@ -30,7 +30,8 @@ describe("fetchPostsPage", () => {
   it("asks for all authors without an excluded one", async () => {
     const query = { page: 1, limit: 12 };
     respondToFetch((request) =>
-      request.url === `${API}/posts?_page=${query.page}&_limit=${query.limit}`
+      request.url ===
+      `${API}/posts?_expand=user&_page=${query.page}&_limit=${query.limit}`
         ? Response.json([], { headers: { "X-Total-Count": "100" } })
         : undefined,
     );
@@ -40,30 +41,50 @@ describe("fetchPostsPage", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("returns the posts and the total", async () => {
+  it("returns the posts with their authors and the total", async () => {
     const total = 90;
-    const response = buildPostResponse({ userId: 2, id: 13 });
+    const user = buildUserResponse({ id: 2, name: "Ervin Howell" });
+    const response = buildPostResponse({ userId: user.id, id: 13 });
     respondToFetch(() =>
-      Response.json([response], {
+      Response.json([{ ...response, user }], {
         headers: { "X-Total-Count": String(total) },
       }),
     );
 
     const result = await fetchPostsPage({ page: 2, limit: 12 });
 
-    expect(result).toEqual({
+    // Strict: the author keeps only id and name (no email or other contacts)
+    expect(result).toStrictEqual({
       ok: true,
       value: {
         items: [
           {
-            id: response.id,
-            authorId: response.userId,
-            title: response.title,
-            body: response.body,
+            post: {
+              id: response.id,
+              authorId: response.userId,
+              title: response.title,
+              body: response.body,
+            },
+            author: { id: user.id, name: user.name },
           },
         ],
         total,
       },
+    });
+  });
+
+  it("rejects a post without its author", async () => {
+    respondToFetch(() =>
+      Response.json([buildPostResponse()], {
+        headers: { "X-Total-Count": "1" },
+      }),
+    );
+
+    const result = await fetchPostsPage({ page: 1, limit: 12 });
+
+    expect(result).toEqual({
+      ok: false,
+      error: { code: "external_api_invalid_response" },
     });
   });
 

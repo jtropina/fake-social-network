@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPostResponse } from "@/shared/api/index.testing";
+import {
+  buildPostResponse,
+  buildUserResponse,
+} from "@/shared/api/index.testing";
 import { respondToFetch } from "@/shared/lib/test";
 
 import { handlePostsRequest } from "./handle-posts-request";
@@ -16,11 +19,12 @@ describe("handlePostsRequest", () => {
     const page = 2;
     const excludeAuthorId = 1;
     const total = 90;
-    const postResponse = buildPostResponse({ userId: 2, id: 13 });
+    const user = buildUserResponse({ id: 2 });
+    const postResponse = buildPostResponse({ userId: user.id, id: 13 });
     respondToFetch((request) =>
       request.url ===
-      `${API}/posts?userId_ne=${excludeAuthorId}&_page=${page}&_limit=12`
-        ? Response.json([postResponse], {
+      `${API}/posts?userId_ne=${excludeAuthorId}&_expand=user&_page=${page}&_limit=12`
+        ? Response.json([{ ...postResponse, user }], {
             headers: { "X-Total-Count": String(total) },
           })
         : undefined,
@@ -32,7 +36,12 @@ describe("handlePostsRequest", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
-      items: [{ id: postResponse.id, authorId: postResponse.userId }],
+      items: [
+        {
+          post: { id: postResponse.id, authorId: postResponse.userId },
+          author: { id: user.id, name: user.name },
+        },
+      ],
       total,
     });
   });

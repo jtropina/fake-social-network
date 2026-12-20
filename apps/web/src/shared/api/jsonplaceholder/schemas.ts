@@ -17,6 +17,19 @@ export const postSchema = z
 
 export type Post = z.output<typeof postSchema>;
 
+/** The other user fields (email, phone, address and so on) are dropped. */
+const postAuthorSchema = z.object({ id: idSchema, name: z.string() });
+
+/** A post with its author from `_expand=user`. */
+export const postWithAuthorSchema = z
+  .object({ ...postSchema.in.shape, user: postAuthorSchema })
+  .transform(({ userId, user, ...post }) => ({
+    post: { ...post, authorId: userId } satisfies Post,
+    author: user,
+  }));
+
+export type PostWithAuthor = z.output<typeof postWithAuthorSchema>;
+
 /**
  * @prop name - the comment's subject, not its author's name
  */

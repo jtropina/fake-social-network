@@ -1,6 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
-import { fetchInBrowser, type Page, type Post } from "@/shared/api";
+import { fetchInBrowser, type Page, type PostWithAuthor } from "@/shared/api";
 
 import { getNextPostsPage } from "../model/posts-page";
 import { createPostsRoutePath } from "./posts-route";
@@ -18,7 +18,7 @@ export const postQueries = {
     infiniteQueryOptions({
       queryKey: [...POSTS_KEY, "feed", { excludeAuthorId }] as const,
       queryFn: ({ pageParam, signal }) =>
-        fetchInBrowser<Page<Post>>(
+        fetchInBrowser<Page<PostWithAuthor>>(
           createPostsRoutePath({ page: pageParam, excludeAuthorId }),
           signal,
         ),
