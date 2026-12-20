@@ -15,6 +15,7 @@ const CLIENT_NAMESPACES = [
   "PostFeed",
   "User",
   "CommentForm",
+  "CommentList",
 ] as const satisfies readonly (keyof Messages)[];
 
 /**

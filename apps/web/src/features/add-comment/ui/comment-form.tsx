@@ -2,12 +2,14 @@
 
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useId, useMemo } from "react";
+import { useActionState, useCallback, useId, useMemo } from "react";
 import {
   Form as AriaForm,
   type FormProps as AriaFormProps,
 } from "react-aria-components";
+import { cn } from "@/shared/lib/style";
 import { Button } from "@/shared/ui/button";
+import { ErrorMessage } from "@/shared/ui/error-message";
 import { TextField } from "@/shared/ui/text-field";
 import { COMMENT_TEXT_MIN_LENGTH } from "../config/comment-form";
 import {
@@ -16,11 +18,30 @@ import {
   parseCommentForm,
 } from "../model/comment-form-schema";
 
+type CommentFormState = {
+  isFailed: boolean;
+  draft: CommentFormValues;
+};
+
+const EMPTY_DRAFT = { name: "", body: "" } as const satisfies CommentFormValues;
+
+const INITIAL_STATE = {
+  isFailed: false,
+  draft: EMPTY_DRAFT,
+} as const satisfies CommentFormState;
+
+function getFieldText(formData: FormData, field: keyof CommentFormValues) {
+  const value = formData.get(field);
+  return typeof value === "string" ? value : "";
+}
+
 /**
  * Comment title and text, the submit button
  * - Each field shows its error after a change or a submit attempt
- * @param onSubmit - send the trimmed values (`name` is the comment title);
- * without it the submit button is disabled
+ * - While sending, the fields are read-only and the button shows progress
+ * - A failed send keeps the text and shows an error
+ * @param onSubmit - send the clean values (`name` is the comment title);
+ * resolves `true` when the comment is posted
  * @param isGuest - the author isn't signed in: a note says their email will be
  * shown (a registered user's comment shows no email)
  */
@@ -29,12 +50,11 @@ export function CommentForm({
   isGuest = false,
   ...props
 }: Omit<AriaFormProps, "onSubmit" | "action" | "children"> & {
-  onSubmit?: (values: CommentFormValues) => void;
+  onSubmit: (values: CommentFormValues) => Promise<boolean>;
   isGuest?: boolean;
 }) {
   const t = useTranslations("CommentForm");
   const noteId = useId();
-  const isSubmitUnavailable = onSubmit === undefined;
 
   // React Aria passes only the value to validate: one validator per field
   const fieldValidators = useMemo(() => {
@@ -51,26 +71,39 @@ export function CommentForm({
 
   // Form action (React 19): React passes the form data, no submit event
   const submit = useCallback(
-    (formData: FormData) => {
-      const result = parseCommentForm(Object.fromEntries(formData));
+    async (
+      _state: CommentFormState,
+      formData: FormData,
+    ): Promise<CommentFormState> => {
+      const draft = {
+        name: getFieldText(formData, "name"),
+        body: getFieldText(formData, "body"),
+      };
+      const result = parseCommentForm(draft);
+
       // Native validation doesn't submit an invalid form: this only narrows
-      if (result.ok) {
-        onSubmit?.(result.values);
+      if (!result.ok) {
+        return { isFailed: false, draft };
       }
+
+      const isPosted = await onSubmit(result.values);
+      return isPosted ? INITIAL_STATE : { isFailed: true, draft };
     },
     [onSubmit],
   );
 
+  const [state, formAction, isPending] = useActionState(submit, INITIAL_STATE);
+
+  // React resets the form after every action: a field resets to its
+  // defaultValue, so the draft keeps the text after a failed send
   return (
-    <AriaForm
-      aria-label={t("formLabel")}
-      {...props}
-      action={isSubmitUnavailable ? undefined : submit}
-    >
+    <AriaForm aria-label={t("formLabel")} {...props} action={formAction}>
       <TextField
         name="name"
         label={t("nameLabel")}
         placeholder={t("namePlaceholder")}
+        defaultValue={state.draft.name}
+        isReadOnly={isPending}
         isRequired
         validate={fieldValidators.name}
       />
@@ -80,6 +113,8 @@ export function CommentForm({
         {...(isGuest && { "aria-describedby": noteId })}
         placeholder={t("bodyPlaceholder")}
         isMultiline
+        defaultValue={state.draft.body}
+        isReadOnly={isPending}
         isRequired
         validate={fieldValidators.body}
         className="mt-form-field"
@@ -93,16 +128,36 @@ export function CommentForm({
             {t("emailWillBeShown")}
           </p>
         )}
-        {/* disabled until sending is built (Enter doesn't submit either) */}
         <Button
           type="submit"
           icon={<Send />}
-          isDisabled={isSubmitUnavailable}
+          isPending={isPending}
           className="ms-auto"
         >
-          {t("submit")}
+          {/* Both labels share one cell: the button keeps the wider width */}
+          <span className="grid justify-items-center">
+            <span
+              className={cn(
+                "col-start-1 row-start-1",
+                isPending && "invisible",
+              )}
+            >
+              {t("submit")}
+            </span>
+            <span
+              className={cn(
+                "col-start-1 row-start-1",
+                !isPending && "invisible",
+              )}
+            >
+              {t("submitting")}
+            </span>
+          </span>
         </Button>
       </div>
+      {state.isFailed && !isPending && (
+        <ErrorMessage className="mt-form-field">{t("sendFailed")}</ErrorMessage>
+      )}
     </AriaForm>
   );
 }

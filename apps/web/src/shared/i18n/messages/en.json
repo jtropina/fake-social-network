@@ -52,6 +52,8 @@
     "bodyLabel": "Comment",
     "bodyPlaceholder": "Write a comment…",
     "submit": "Post comment",
+    "submitting": "Posting…",
+    "sendFailed": "Comment wasn’t sent. Please try again.",
     "emailWillBeShown": "Your email will be shown.",
     "errors": {
       "nameRequired": "Add a title.",
