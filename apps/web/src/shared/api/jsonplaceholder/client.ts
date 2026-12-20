@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import { ok, type Result } from "@/shared/lib/result";
-import { createSearchParams, type SearchParamsInit } from "@/shared/lib/url";
+import { createUrl, type SearchParams } from "@/shared/lib/url";
 
 import {
   type ExternalApiErrorCode,
@@ -10,7 +10,7 @@ import {
   type WriteRequest,
 } from "../http/server-fetch";
 
-const JSON_PLACEHOLDER_URL = "https://jsonplaceholder.typicode.com";
+const JSON_PLACEHOLDER_URL = new URL("https://jsonplaceholder.typicode.com");
 
 /**
  * Query parameters in json-server syntax (`undefined` leaves a key out)
@@ -18,15 +18,13 @@ const JSON_PLACEHOLDER_URL = "https://jsonplaceholder.typicode.com";
  * - field suffixes: `_ne`, `_gte`, `_lte`, `_like`
  * - service keys: `_page`, `_limit`, `_sort`, `_order`, `q`
  */
-export type JsonPlaceholderQuery = SearchParamsInit;
+export type JsonPlaceholderQuery = SearchParams;
 
 export function createJsonPlaceholderUrl(
   path: string,
   query: JsonPlaceholderQuery = {},
 ): URL {
-  const url = new URL(path, JSON_PLACEHOLDER_URL);
-  url.search = createSearchParams(query).toString();
-  return url;
+  return createUrl(JSON_PLACEHOLDER_URL, path, query);
 }
 
 /** Calls JSONPlaceholder and returns the body checked with the schema. */

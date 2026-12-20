@@ -1,5 +1,5 @@
 import type { PostsPageQuery } from "@/shared/api";
-import { createSearchParams } from "@/shared/lib/url";
+import { createUrl } from "@/shared/lib/url";
 
 const POSTS_ROUTE_PATH = "/api/posts";
 
@@ -10,5 +10,5 @@ export function createPostsRoutePath({
   page,
   excludeAuthorId,
 }: PostsRouteQuery): string {
-  return `${POSTS_ROUTE_PATH}?${createSearchParams({ page, excludeAuthorId })}`;
+  return createUrl(POSTS_ROUTE_PATH, "", { page, excludeAuthorId });
 }
