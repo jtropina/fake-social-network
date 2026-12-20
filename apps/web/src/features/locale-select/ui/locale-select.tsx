@@ -59,7 +59,7 @@ export function LocaleSelect() {
       </Button>
       <Popover
         placement="bottom end"
-        className="min-w-(--trigger-width) rounded-control border border-border-control bg-background-secondary p-4"
+        className="min-w-(--trigger-width) overflow-hidden rounded-control border border-border-control bg-background-secondary"
       >
         <ListBox className="outline-none">
           {LOCALES.map((option) => (
@@ -68,7 +68,7 @@ export function LocaleSelect() {
               id={option}
               lang={option}
               textValue={LOCALE_NAMES[option]}
-              className="flex cursor-default items-center justify-between gap-16 rounded-control px-12 py-8 text-sm text-text-primary outline-accent data-focus-visible:outline-2 data-focused:bg-background-primary data-selected:font-semibold"
+              className="flex cursor-default items-center justify-between gap-16 px-12 py-8 text-sm text-text-primary outline-none data-focused:bg-background-hover data-hovered:bg-background-hover data-selected:font-semibold"
             >
               {({ isSelected }) => (
                 <>
