@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CommentForm } from "@/features/add-comment";
 import { PageContainer } from "@/shared/ui/page-container";
 import { CommentList } from "@/widgets/comment-list";
 import { MOCK_COMMENTS } from "../model/mock-comments";
@@ -19,7 +20,14 @@ export function PostPage({ children }: { children: ReactNode }) {
           postPanel={
             <p className="max-w-[62ch] whitespace-pre-line">{MOCK_POST.body}</p>
           }
-          commentsPanel={<CommentList comments={MOCK_COMMENTS} />}
+          commentsPanel={
+            <>
+              <CommentForm />
+              <div className="mt-form">
+                <CommentList comments={MOCK_COMMENTS} />
+              </div>
+            </>
+          }
           commentCount={MOCK_COMMENTS.length}
         />
       </article>
