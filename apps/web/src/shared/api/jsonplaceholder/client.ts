@@ -4,7 +4,7 @@ import { ok, type Result } from "@/shared/lib/result";
 import { createSearchParams, type SearchParamsInit } from "@/shared/lib/url";
 
 import {
-  type ExternalApiError,
+  type ExternalApiErrorCode,
   fetchOnServer,
   type ReadRequest,
   type WriteRequest,
@@ -34,7 +34,7 @@ export async function fetchJsonPlaceholder<S extends z.ZodType>(
   path: string,
   schema: S,
   request: ReadRequest | WriteRequest,
-): Promise<Result<z.output<S>, ExternalApiError>> {
+): Promise<Result<z.output<S>, ExternalApiErrorCode>> {
   const response = await fetchOnServer(
     createJsonPlaceholderUrl(path),
     schema,

@@ -5,7 +5,18 @@ import { err, ok, type Result } from "@/shared/lib/result";
 
 export const EXTERNAL_API_TIMEOUT_MS = 5000;
 
-export type ExternalApiError = {
+/**
+ * Error codes for expected responses and errors, received when making External API calls.
+ * @prop code - the code that can be returned by fetchOnServer to a client.
+ *
+ * Some error codes are excluded from possible server response.
+ * Example: ErrorCode.invalid_input (400).
+ * Explanation:
+ * - Invalid user's input must be validated and rejected before a call to external API.
+ * - A 400 from the external API means the server's request is wrong (a bug, not the user's input),
+ *   so server must respond with a 5xx error instead of passing through the 400 error.
+ */
+export type ExternalApiErrorCode = {
   code: Extract<ErrorCode, "not_found" | `external_api_${string}`>;
 };
 
@@ -29,11 +40,7 @@ export type WriteRequest = {
  */
 type ServerResponse<T> = { data: T; headers: Headers };
 
-const INVALID_RESPONSE: ExternalApiError = {
-  code: "external_api_invalid_response",
-};
-
-function mapRequestToInit(request: ReadRequest | WriteRequest): RequestInit {
+function buildRawRequest(request: ReadRequest | WriteRequest): RequestInit {
   if ("revalidate" in request) {
     return { method: "GET", next: { revalidate: request.revalidate } };
   }
@@ -46,20 +53,25 @@ function mapRequestToInit(request: ReadRequest | WriteRequest): RequestInit {
       };
 }
 
-function mapStatusToError(status: number): ExternalApiError {
+function mapResponseToErrorCode(
+  status: number,
+): ExternalApiErrorCode | undefined {
   if (status === 404) return { code: "not_found" };
   if (status >= 500 || status === 429) {
     return { code: "external_api_unavailable" };
   }
-  return INVALID_RESPONSE;
+  // Another status means the server's request is wrong (a bug)
+  return undefined;
 }
 
-function mapFailureToError(error: unknown): ExternalApiError | undefined {
+function mapErrorToErrorCode(error: unknown): ExternalApiErrorCode | undefined {
   if (error instanceof DOMException && error.name === "TimeoutError") {
     return { code: "external_api_timeout" };
   }
   // response.json() rejects with a SyntaxError when the body isn't JSON.
-  if (error instanceof SyntaxError) return INVALID_RESPONSE;
+  if (error instanceof SyntaxError) {
+    return { code: "external_api_invalid_response" };
+  }
   // fetch rejects with a TypeError when the network fails.
   if (error instanceof TypeError) return { code: "external_api_unavailable" };
   return undefined;
@@ -67,34 +79,41 @@ function mapFailureToError(error: unknown): ExternalApiError | undefined {
 
 /**
  * Calls an external API from the server (the only place that does)
- * - waits at most EXTERNAL_API_TIMEOUT_MS, the body included
- * - maps a timeout, a network failure and a status other than 2xx to an error
- * - checks the body with the schema
- * - rethrows other errors
- *   (a bug or a Next.js control flow error isn't an API failure)
+ * - Waits at most EXTERNAL_API_TIMEOUT_MS.
+ * - Checks the body with the schema.
+ * - Maps expected responses and errors to app's error codes, to pass to the client.
+ * - Throws for unexpected responses (400 - the request is wrong, a server bug).
+ * - Re-throws unexpected errors that didn't pass the mapping to ExternalApiErrorCode (a bug, Next.js flow error)
  */
 export async function fetchOnServer<S extends z.ZodType>(
   url: URL,
   schema: S,
   request: ReadRequest | WriteRequest,
-): Promise<Result<ServerResponse<z.output<S>>, ExternalApiError>> {
+): Promise<Result<ServerResponse<z.output<S>>, ExternalApiErrorCode>> {
   try {
     const response = await fetch(url, {
-      ...mapRequestToInit(request),
+      ...buildRawRequest(request),
       signal: AbortSignal.timeout(EXTERNAL_API_TIMEOUT_MS),
     });
     if (!response.ok) {
       await response.body?.cancel();
-      return err(mapStatusToError(response.status));
+      const appErrorCode = mapResponseToErrorCode(response.status);
+      if (appErrorCode === undefined) {
+        throw new Error(
+          `Request to ${url.href} failed with unexpected status ${response.status}`,
+        );
+      }
+      return err(appErrorCode);
     }
     const body: unknown = await response.json();
     const parsedBody = schema.safeParse(body);
+
     return parsedBody.success
       ? ok({ data: parsedBody.data, headers: response.headers })
-      : err(INVALID_RESPONSE);
+      : err({ code: "external_api_invalid_response" });
   } catch (error) {
-    const apiError = mapFailureToError(error);
-    if (apiError === undefined) throw error;
-    return err(apiError);
+    const appErrorCode = mapErrorToErrorCode(error);
+    if (appErrorCode === undefined) throw error;
+    return err(appErrorCode);
   }
 }

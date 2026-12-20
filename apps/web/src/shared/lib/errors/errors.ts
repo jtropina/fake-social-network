@@ -31,7 +31,7 @@ const STATUS = {
   external_api_invalid_response: 502,
 } as const satisfies Record<ErrorCode, number>;
 
-export function mapErrorCodeToStatus(
+export function mapErrorCodeToHTTPStatus(
   code: ErrorCode,
 ): (typeof STATUS)[ErrorCode] {
   return STATUS[code];

@@ -66,13 +66,22 @@ export async function fetchInBrowser<T>(
   return body as T;
 }
 
+// fetch rejects with a TypeError when the network fails.
+function isNetworkFailure(error: unknown): boolean {
+  return (
+    error instanceof TypeError ||
+    (error instanceof DOMException && error.name === "TimeoutError")
+  );
+}
+
 /**
  * Retries only a failure that can pass:
  * a timeout, an unavailable external API, a network failure
+ * (a response without an error code is a bug in the app)
  */
 export function canRetryRequest(failureCount: number, error: unknown): boolean {
   if (failureCount >= MAX_REQUEST_RETRIES) return false;
   return error instanceof AppRequestError
     ? TRANSIENT_CODES.has(error.error.code)
-    : true;
+    : isNetworkFailure(error);
 }

@@ -68,7 +68,6 @@ describe("fetchOnServer", () => {
     [429, "external_api_unavailable"],
     [500, "external_api_unavailable"],
     [503, "external_api_unavailable"],
-    [400, "external_api_invalid_response"],
   ] as const)("maps status %i to %s", async (status, code) => {
     respondToFetch(() => Response.json({}, { status }));
 
@@ -76,6 +75,17 @@ describe("fetchOnServer", () => {
 
     expect(result).toEqual({ ok: false, error: { code } });
   });
+
+  it.each([400, 401, 403, 422, 428, 499])(
+    "throws for status %i (the request is wrong)",
+    async (status) => {
+      respondToFetch(() => Response.json({}, { status }));
+
+      await expect(
+        fetchOnServer(URL_OF_RECORD, recordSchema, READ),
+      ).rejects.toThrow(`status ${status}`);
+    },
+  );
 
   it("rejects a body that doesn't match the schema", async () => {
     respondToFetch(() => Response.json({ id: "1" }));

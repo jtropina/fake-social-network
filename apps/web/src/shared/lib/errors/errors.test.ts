@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ERROR_CODES,
   type ErrorCode,
-  mapErrorCodeToStatus,
+  mapErrorCodeToHTTPStatus,
   isErrorCode,
 } from "./errors";
 
@@ -19,7 +19,7 @@ describe("error code catalog", () => {
   it.each(ERROR_CODES.map((code) => [code, EXPECTED_STATUS[code]]))(
     "maps %s to HTTP %i",
     (code, status) => {
-      expect(mapErrorCodeToStatus(code)).toBe(status);
+      expect(mapErrorCodeToHTTPStatus(code)).toBe(status);
     },
   );
 

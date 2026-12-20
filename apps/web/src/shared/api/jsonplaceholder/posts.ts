@@ -1,6 +1,6 @@
 import type { Result } from "@/shared/lib/result";
 
-import type { ExternalApiError } from "../http/server-fetch";
+import type { ExternalApiErrorCode } from "../http/server-fetch";
 import { fetchJsonPlaceholder } from "./client";
 import { fetchJsonPlaceholderPage, type Page } from "./page";
 import { type Post, postSchema } from "./schemas";
@@ -24,7 +24,7 @@ export function fetchPostsPage({
   page,
   limit,
   excludeAuthorId,
-}: PostsPageQuery): Promise<Result<Page<Post>, ExternalApiError>> {
+}: PostsPageQuery): Promise<Result<Page<Post>, ExternalApiErrorCode>> {
   return fetchJsonPlaceholderPage("/posts", postSchema, {
     page,
     limit,
@@ -34,7 +34,9 @@ export function fetchPostsPage({
 }
 
 /** `GET /posts/{id}`. */
-export function fetchPost(id: number): Promise<Result<Post, ExternalApiError>> {
+export function fetchPost(
+  id: number,
+): Promise<Result<Post, ExternalApiErrorCode>> {
   return fetchJsonPlaceholder(`/posts/${id}`, postSchema, {
     revalidate: POST_REVALIDATE_SECONDS,
   });

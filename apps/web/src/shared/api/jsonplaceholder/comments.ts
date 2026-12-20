@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { Result } from "@/shared/lib/result";
 
-import type { ExternalApiError } from "../http/server-fetch";
+import type { ExternalApiErrorCode } from "../http/server-fetch";
 import { fetchJsonPlaceholder } from "./client";
 import {
   commentSchema,
@@ -21,7 +21,7 @@ type PostCommentInput = Omit<PostComment, "postId" | "id">;
  */
 export function fetchPostComments(
   postId: number,
-): Promise<Result<PostComment[], ExternalApiError>> {
+): Promise<Result<PostComment[], ExternalApiErrorCode>> {
   return fetchJsonPlaceholder(
     `/posts/${postId}/comments`,
     z.array(commentSchema),
@@ -36,7 +36,7 @@ export function fetchPostComments(
 export function addPostComment(
   postId: number,
   { title, body, email }: PostCommentInput,
-): Promise<Result<CreatedPostComment, ExternalApiError>> {
+): Promise<Result<CreatedPostComment, ExternalApiErrorCode>> {
   return fetchJsonPlaceholder(
     `/posts/${postId}/comments`,
     createdCommentSchema,

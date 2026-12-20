@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { err, ok, type Result } from "@/shared/lib/result";
 
-import { type ExternalApiError, fetchOnServer } from "../http/server-fetch";
+import { type ExternalApiErrorCode, fetchOnServer } from "../http/server-fetch";
 import { createJsonPlaceholderUrl, type JsonPlaceholderQuery } from "./client";
 
 /**
@@ -32,7 +32,7 @@ export async function fetchJsonPlaceholderPage<S extends z.ZodType>(
   path: string,
   itemSchema: S,
   { page, limit, query, revalidate }: PageRequest,
-): Promise<Result<Page<z.output<S>>, ExternalApiError>> {
+): Promise<Result<Page<z.output<S>>, ExternalApiErrorCode>> {
   const url = createJsonPlaceholderUrl(path, {
     ...query,
     _page: page,
