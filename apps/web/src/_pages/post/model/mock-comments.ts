@@ -1,21 +1,26 @@
 import type { ComponentProps } from "react";
 import { currentUser } from "@/entities/user";
 import type { CommentList } from "@/widgets/comment-list";
+import { MOCK_POST } from "./mock-post";
 
 // Every post page shows these comments until the API is wired
 export const MOCK_COMMENTS = [
   {
     comment: {
+      postId: MOCK_POST.id,
       id: 51,
-      name: "molestias et odio ut commodi omnis ex",
+      email: "Laurie@lincoln.us",
+      title: "molestias et odio ut commodi omnis ex",
       body: "laudantium omnis quo et\nrepellendus ullam sunt fugiat\nitaque accusamus aut iste sit",
     },
     author: { type: "guest", email: "Laurie@lincoln.us" },
   },
   {
     comment: {
+      postId: MOCK_POST.id,
       id: 52,
-      name: "esse autem dolorum",
+      email: "Nathan@yesenia.net",
+      title: "esse autem dolorum",
       body: "et facilis ut ut quia\ndolorem consequuntur repellendus quia\nsunt aut eius qui error",
     },
     author: {
@@ -27,8 +32,10 @@ export const MOCK_COMMENTS = [
   },
   {
     comment: {
+      postId: MOCK_POST.id,
       id: 53,
-      name: "maiores alias necessitatibus aut non",
+      email: currentUser.email,
+      title: "maiores alias necessitatibus aut non",
       body: "a at tempore\nmolestiae odit qui dolores molestias dolorem et\nlaboriosam repudiandae in quo",
     },
     author: {
@@ -40,8 +47,10 @@ export const MOCK_COMMENTS = [
   },
   {
     comment: {
+      postId: MOCK_POST.id,
       id: 54,
-      name: "culpa eius tempora sit consequatur neque iure deserunt",
+      email: "Kenton_Vandervort@friedrich.com",
+      title: "culpa eius tempora sit consequatur neque iure deserunt",
       body: "et ipsa rem ullam cum pariatur similique quia\ncum ipsam est sed aut inventore\nprovident sequi commodi enim inventore assumenda aut aut",
     },
     author: { type: "guest", email: "Kenton_Vandervort@friedrich.com" },

@@ -2,10 +2,7 @@ import type { ComponentProps } from "react";
 import type { Comment } from "@/entities/comment";
 import { UserBadge } from "@/entities/user";
 
-/**
- * Author, then the comment title and text indented to the name
- * @param comment - `comment.name` is the comment title, not the author's name
- */
+/** Author, then the comment title and text indented to the name */
 export function CommentItem({
   comment,
   author,
@@ -20,7 +17,7 @@ export function CommentItem({
       </div>
       <div className="ps-[calc(var(--size-avatar-medium)+var(--spacing-8))]">
         <h3 className="mt-8 max-w-prose text-lg font-bold text-pretty">
-          {comment.name}
+          {comment.title}
         </h3>
         <p className="mt-4 max-w-prose wrap-break-word text-pretty">
           {comment.body}
