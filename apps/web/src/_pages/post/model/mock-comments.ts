@@ -1,13 +1,14 @@
 import type { ComponentProps } from "react";
 import { currentUser } from "@/entities/user";
 import type { CommentList } from "@/widgets/comment-list";
-import { MOCK_POST } from "./mock-post";
+
+const MOCK_POST_ID = 11;
 
 // Every post page shows these comments until the API is wired
 export const MOCK_COMMENTS = [
   {
     comment: {
-      postId: MOCK_POST.id,
+      postId: MOCK_POST_ID,
       id: 51,
       email: "Laurie@lincoln.us",
       title: "molestias et odio ut commodi omnis ex",
@@ -17,7 +18,7 @@ export const MOCK_COMMENTS = [
   },
   {
     comment: {
-      postId: MOCK_POST.id,
+      postId: MOCK_POST_ID,
       id: 52,
       email: "Nathan@yesenia.net",
       title: "esse autem dolorum",
@@ -31,7 +32,7 @@ export const MOCK_COMMENTS = [
   },
   {
     comment: {
-      postId: MOCK_POST.id,
+      postId: MOCK_POST_ID,
       id: 53,
       email: currentUser.email,
       title: "maiores alias necessitatibus aut non",
@@ -45,7 +46,7 @@ export const MOCK_COMMENTS = [
   },
   {
     comment: {
-      postId: MOCK_POST.id,
+      postId: MOCK_POST_ID,
       id: 54,
       email: "Kenton_Vandervort@friedrich.com",
       title: "culpa eius tempora sit consequatur neque iure deserunt",
