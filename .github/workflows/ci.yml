@@ -54,8 +54,14 @@ jobs:
         run: pnpm lint:fsd
 
       - name: Run tests
+        id: tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test
+
+      # Low coverage only warns, it never fails the job
+      - name: Check coverage
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        run: pnpm test:coverage || echo "::warning title=Coverage::Coverage is below the thresholds, see the log of this step"
 
       - name: Build
         id: build
