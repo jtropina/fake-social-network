@@ -65,7 +65,8 @@
     "bodyPlaceholder": "Write a comment…",
     "submit": "Post comment",
     "submitting": "Posting…",
-    "sendFailed": "Comment wasn’t sent. Please try again.",
+    "sendFailed": "Not sent. Try again.",
+    "postNotLoaded": "Post didn’t load.",
     "emailWillBeShown": "Your email will be shown.",
     "errors": {
       "nameRequired": "Add a title.",

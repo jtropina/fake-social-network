@@ -64,6 +64,8 @@ export async function PostPage({ children, params }: PostPageProps) {
   ]).then(([postResult, commentsResult]) =>
     getPostPageState(postResult, commentsResult),
   );
+  // Only a flag: a promise with the post would send its text to the browser
+  const isPostLoadedPromise = getPost(postId.value).then(({ ok }) => ok);
   const loadedCountPromise = statePromise.then((state) =>
     state.type === "ready" ? state.comments?.length : undefined,
   );
@@ -83,6 +85,7 @@ export async function PostPage({ children, params }: PostPageProps) {
         <JustPostedCommentsProvider postId={postId.value}>
           <PostTabsWithComments
             postPanel={children}
+            isPostLoadedPromise={isPostLoadedPromise}
             commentList={
               // Focused from code, like the header above
               <div

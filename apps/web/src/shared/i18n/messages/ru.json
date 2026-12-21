@@ -65,7 +65,8 @@
     "bodyPlaceholder": "Напишите комментарий…",
     "submit": "Отправить",
     "submitting": "Отправка…",
-    "sendFailed": "Комментарий не отправлен. Попробуйте ещё раз.",
+    "sendFailed": "Ошибка отправки.",
+    "postNotLoaded": "Пост не загрузился.",
     "emailWillBeShown": "Ваш email будет виден после отправки комментария.",
     "errors": {
       "nameRequired": "Добавьте заголовок.",

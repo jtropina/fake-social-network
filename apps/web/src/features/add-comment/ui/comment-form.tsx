@@ -25,7 +25,8 @@ import {
 } from "../model/comment-form-schema";
 
 type CommentFormState = {
-  isFailed: boolean;
+  errorKey: "sendFailed" | "postNotLoaded" | null;
+  failedPostPromise?: Promise<boolean>;
   draft: CommentFormValues;
 };
 
@@ -35,7 +36,7 @@ const EMPTY_DRAFT = {
 } as const satisfies CommentFormValues;
 
 const INITIAL_STATE = {
-  isFailed: false,
+  errorKey: null,
   draft: EMPTY_DRAFT,
 } as const satisfies CommentFormState;
 
@@ -59,21 +60,26 @@ type CommentFormProps = Omit<
   "onSubmit" | "action" | "children"
 > & {
   onSubmit: (values: CommentFormValues) => Promise<boolean>;
+  isPostLoadedPromise: Promise<boolean>;
   isGuest?: boolean;
 };
 
 /**
  * Comment title and text, the submit button
- * - Each field shows its error after a change or a submit attempt
- * - While sending, the fields are read-only and the button shows progress
- * - A failed send keeps the text and shows an error
- * @param onSubmit - send the clean values; resolves `true` when the comment is
- * posted
- * @param isGuest - the author isn't signed in: a note says their email will be
- * shown (a registered user's comment shows no email)
+ * - Each field shows its error after a change or a submit attempt.
+ * - While sending, the fields are read-only and the button shows progress.
+ * - A comment sent before the post is loaded waits for it.
+ * - A failed send keeps the text and shows an error,
+ *   and so does a post that didn't load: nothing is sent.
+ * @param onSubmit - send the clean values;
+ * resolves `true` when the comment is posted
+ * @param isPostLoadedPromise - `false` when the request of the post failed
+ * @param isGuest - the author isn't signed in: a note says their email will be shown
+ * (a registered user's comment shows no email)
  */
 export function CommentForm({
   onSubmit,
+  isPostLoadedPromise,
   isGuest = false,
   ...props
 }: CommentFormProps) {
@@ -107,16 +113,30 @@ export function CommentForm({
 
       // Native validation doesn't submit an invalid form: this only narrows
       if (!result.ok) {
-        return { isFailed: false, draft };
+        return { errorKey: null, draft };
+      }
+
+      if (!(await isPostLoadedPromise)) {
+        return {
+          errorKey: "postNotLoaded",
+          failedPostPromise: isPostLoadedPromise,
+          draft,
+        };
       }
 
       const isPosted = await onSubmit(result.values);
-      return isPosted ? INITIAL_STATE : { isFailed: true, draft };
+      return isPosted ? INITIAL_STATE : { errorKey: "sendFailed", draft };
     },
-    [onSubmit],
+    [onSubmit, isPostLoadedPromise],
   );
 
   const [state, formAction, isPending] = useActionState(submit, INITIAL_STATE);
+
+  // A new promise means that the post was requested again: its old error is outdated
+  const isPostRequestedAgain =
+    state.failedPostPromise !== undefined &&
+    state.failedPostPromise !== isPostLoadedPromise;
+  const errorKey = isPostRequestedAgain ? null : state.errorKey;
 
   // React resets the form after every action: a field resets to its
   // defaultValue, so the draft keeps the text after a failed send
@@ -153,6 +173,10 @@ export function CommentForm({
             {t("emailWillBeShown")}
           </p>
         )}
+        {/* Beside the button, not under it: the list below doesn't move */}
+        {errorKey !== null && !isPending && (
+          <ErrorMessage className="min-w-0 flex-1">{t(errorKey)}</ErrorMessage>
+        )}
         <Button
           type="submit"
           icon={<Send />}
@@ -180,9 +204,6 @@ export function CommentForm({
           </span>
         </Button>
       </div>
-      {state.isFailed && !isPending && (
-        <ErrorMessage className="mt-form-field">{t("sendFailed")}</ErrorMessage>
-      )}
     </AriaForm>
   );
 }
