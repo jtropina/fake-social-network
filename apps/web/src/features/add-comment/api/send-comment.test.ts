@@ -7,6 +7,7 @@ import {
 } from "@/shared/api/index.testing";
 import { respondToFetch } from "@/shared/lib/test";
 
+import { SEND_FAILURE_WORD } from "../config/comment-form";
 import { sendComment } from "./send-comment";
 
 const { hasSession } = vi.hoisted(() => ({
@@ -236,6 +237,44 @@ describe("sendComment", () => {
       expect(result).toEqual({ ok: false, error: { code } });
     },
   );
+
+  // The fetch guard fails a test that sends a request without a responder
+  describe.each([
+    ["a guest", false, GUEST_INPUT],
+    ["a logged-in user", true, INPUT],
+  ])("with the failure word in the title from %s", (_case, isUser, input) => {
+    beforeEach(() => {
+      hasSession.mockResolvedValue(isUser);
+    });
+
+    it.each([
+      SEND_FAILURE_WORD,
+      SEND_FAILURE_WORD.toUpperCase(),
+      `Please, ${SEND_FAILURE_WORD}!`,
+      `(${SEND_FAILURE_WORD})-test`,
+    ])("reproduces a sending error for %j, sends nothing", async (title) => {
+      const result = await sendComment({ ...input, title });
+
+      expect(result).toEqual({
+        ok: false,
+        error: { code: "external_api_unavailable" },
+      });
+    });
+  });
+
+  it.each([
+    ["title", `${SEND_FAILURE_WORD}ure`],
+    ["title", `de${SEND_FAILURE_WORD}`],
+    ["body", SEND_FAILURE_WORD],
+  ])("sends a comment with the %s %j", async (field, text) => {
+    respondWithPost();
+    const sentBodies = respondToCommentRequest();
+
+    const result = await sendComment({ ...INPUT, [field]: text });
+
+    expect(result.ok).toBe(true);
+    expect(sentBodies).toHaveLength(1);
+  });
 
   it("returns the error of a failed send", async () => {
     respondWithPost();

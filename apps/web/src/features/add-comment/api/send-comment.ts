@@ -13,6 +13,7 @@ import {
 import type { AppError } from "@/shared/lib/errors";
 import { err, ok, type Result } from "@/shared/lib/result";
 
+import { SEND_FAILURE_WORD } from "../config/comment-form";
 import {
   type CommentFormErrorKey,
   commentFormSchema,
@@ -40,10 +41,20 @@ type SendCommentError = Pick<AppError, "code"> & {
   };
 };
 
+/** Checks the title for the failure word: a whole word, any case. */
+function hasFailureWord(title: string): boolean {
+  return title
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .includes(SEND_FAILURE_WORD);
+}
+
 /**
  * Sends a comment of the current user or of a guest to a post.
  * - Anyone can call a server action with any data, so the input is checked here
  *   again, and the session decides who the author is.
+ * - A title with the failure word reproduces a sending error on demand:
+ *   nothing is requested or sent.
  * - A guest can't use the email of a registered user (ignoring case):
  *   the comment would look like that user's.
  * - The post is checked first: the API accepts a comment to a missing post.
@@ -60,6 +71,8 @@ export async function sendComment(
   if (!parsedInput.success) return err({ code: "invalid_input" });
 
   const { postId, title, body, email } = parsedInput.data;
+
+  if (hasFailureWord(title)) return err({ code: "external_api_unavailable" });
 
   const [emailResult, postResult] = await Promise.all([
     isGuest ? isEmailRegistered(email) : ok(false),

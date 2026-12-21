@@ -68,6 +68,7 @@
     "submit": "Post comment",
     "submitting": "Posting…",
     "sendFailed": "Not sent. Try again.",
+    "sendFailedHint": "To see a sending error, add the word “{word}” to the title.",
     "postNotLoaded": "Post didn’t load.",
     "emailWillBeShown": "Your email will be shown.",
     "errors": {
