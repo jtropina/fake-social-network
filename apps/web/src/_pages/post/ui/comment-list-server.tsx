@@ -39,8 +39,8 @@ export async function CommentListServer({
     <div className="grid gap-form">
       {comments === undefined && (
         <ErrorFallback
-          title={t("CommentList.apiError.title")}
-          text={t("CommentList.apiError.text")}
+          title={t("CommentList.commentsNotLoaded.title")}
+          text={t("CommentList.commentsNotLoaded.text")}
           retryLabel={t("Error.retry")}
         />
       )}

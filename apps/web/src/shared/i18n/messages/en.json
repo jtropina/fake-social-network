@@ -15,7 +15,7 @@
   "Home": {
     "heading": "Posts",
     "emptyState": "No posts yet.",
-    "apiError": {
+    "postsNotLoaded": {
       "title": "Couldn’t load posts",
       "text": "Something went wrong on our side. Please try again."
     }
@@ -50,7 +50,7 @@
     "heading": "Comments",
     "emptyTitle": "No comments yet",
     "emptyText": "Be the first to comment.",
-    "apiError": {
+    "commentsNotLoaded": {
       "title": "Couldn’t load comments",
       "text": "Something went wrong on our side. Please try again."
     },

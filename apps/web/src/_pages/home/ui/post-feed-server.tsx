@@ -26,8 +26,8 @@ export async function PostFeedServer({ excludeAuthorId }: PostFeedServerProps) {
     const t = await getTranslations();
     return (
       <ErrorFallback
-        title={t("Home.apiError.title")}
-        text={t("Home.apiError.text")}
+        title={t("Home.postsNotLoaded.title")}
+        text={t("Home.postsNotLoaded.text")}
         retryLabel={t("Error.retry")}
       />
     );
