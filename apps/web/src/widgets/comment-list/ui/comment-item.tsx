@@ -18,7 +18,7 @@ export function CommentItem({ comment, author }: CommentItemProps) {
         <h3 className="mt-8 max-w-prose text-lg font-bold text-pretty">
           {comment.title}
         </h3>
-        <p className="mt-4 max-w-prose wrap-break-word text-pretty">
+        <p className="mt-4 max-w-prose wrap-break-word whitespace-pre-line text-pretty">
           {comment.body}
         </p>
       </div>
