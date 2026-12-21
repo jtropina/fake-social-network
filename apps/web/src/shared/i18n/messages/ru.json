@@ -60,7 +60,7 @@
   "CommentForm": {
     "formLabel": "Новый комментарий",
     "nameLabel": "Заголовок",
-    "namePlaceholder": "Чтобы проверить ошибку отправки, напишите «{word}»",
+    "namePlaceholder": "Для ошибки отправки: «{word}»",
     "bodyLabel": "Комментарий",
     "bodyPlaceholder": "Напишите комментарий…",
     "emailLabel": "Email",
