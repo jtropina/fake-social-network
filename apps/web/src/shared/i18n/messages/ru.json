@@ -60,7 +60,7 @@
   "CommentForm": {
     "formLabel": "Новый комментарий",
     "nameLabel": "Заголовок",
-    "namePlaceholder": "О чём ваш комментарий?",
+    "namePlaceholder": "Чтобы проверить ошибку отправки, напишите «{word}»",
     "bodyLabel": "Комментарий",
     "bodyPlaceholder": "Напишите комментарий…",
     "emailLabel": "Email",
@@ -68,7 +68,6 @@
     "submit": "Отправить",
     "submitting": "Отправка…",
     "sendFailed": "Ошибка отправки.",
-    "sendFailedHint": "Чтобы увидеть ошибку отправки, добавьте в заголовок слово «{word}».",
     "postNotLoaded": "Пост не загрузился.",
     "emailWillBeShown": "Ваш email будет виден после отправки комментария.",
     "errors": {

@@ -12,13 +12,11 @@ import {
 import {
   Form as AriaForm,
   type FormProps as AriaFormProps,
-  TooltipTrigger as AriaTooltipTrigger,
 } from "react-aria-components";
 import { cn } from "@/shared/lib/style";
 import { Button } from "@/shared/ui/button";
 import { ErrorMessage } from "@/shared/ui/error-message";
 import { TextField } from "@/shared/ui/text-field";
-import { Tooltip } from "@/shared/ui/tooltip";
 import {
   COMMENT_TEXT_MIN_LENGTH,
   SEND_FAILURE_WORD,
@@ -47,9 +45,6 @@ const INITIAL_STATE = {
   errorKey: null,
   draft: EMPTY_DRAFT,
 } as const satisfies CommentFormState;
-
-// Shorter than the 1.5s of React Aria: the hint is easier to find
-const HINT_DELAY_MS = 500;
 
 /** Enter in a one-line field doesn't submit: only the submit button does */
 function preventEnterSubmit(
@@ -81,7 +76,7 @@ type CommentFormProps = Omit<
  * Comment title and text, the email of a guest, the submit button
  * - Each field shows its error after a change or a submit attempt.
  * - While sending, the fields are read-only and the button shows progress.
- * - The tooltip of the button tells how to reproduce a sending error.
+ * - The placeholder of the title tells how to reproduce a sending error.
  * - A comment sent before the post is loaded waits for it.
  * - A failed send keeps the text and shows an error,
  *   and so does a post that didn't load: nothing is sent.
@@ -182,7 +177,7 @@ export function CommentForm({
       <TextField
         name="title"
         label={t("nameLabel")}
-        placeholder={t("namePlaceholder")}
+        placeholder={t("namePlaceholder", { word: SEND_FAILURE_WORD })}
         defaultValue={state.draft.title}
         isReadOnly={isPending}
         isRequired
@@ -229,35 +224,32 @@ export function CommentForm({
         {errorKey !== null && errorKey !== "emailRegistered" && !isPending && (
           <ErrorMessage className="min-w-0 flex-1">{t(errorKey)}</ErrorMessage>
         )}
-        <AriaTooltipTrigger delay={HINT_DELAY_MS} isDisabled={isPending}>
-          <Button
-            type="submit"
-            icon={<Send />}
-            isPending={isPending}
-            className="ms-auto"
-          >
-            {/* Both labels share one cell: the button keeps the wider width */}
-            <span className="grid justify-items-center">
-              <span
-                className={cn(
-                  "col-start-1 row-start-1",
-                  isPending && "invisible",
-                )}
-              >
-                {t("submit")}
-              </span>
-              <span
-                className={cn(
-                  "col-start-1 row-start-1",
-                  !isPending && "invisible",
-                )}
-              >
-                {t("submitting")}
-              </span>
+        <Button
+          type="submit"
+          icon={<Send />}
+          isPending={isPending}
+          className="ms-auto"
+        >
+          {/* Both labels share one cell: the button keeps the wider width */}
+          <span className="grid justify-items-center">
+            <span
+              className={cn(
+                "col-start-1 row-start-1",
+                isPending && "invisible",
+              )}
+            >
+              {t("submit")}
             </span>
-          </Button>
-          <Tooltip>{t("sendFailedHint", { word: SEND_FAILURE_WORD })}</Tooltip>
-        </AriaTooltipTrigger>
+            <span
+              className={cn(
+                "col-start-1 row-start-1",
+                !isPending && "invisible",
+              )}
+            >
+              {t("submitting")}
+            </span>
+          </span>
+        </Button>
       </div>
     </AriaForm>
   );
