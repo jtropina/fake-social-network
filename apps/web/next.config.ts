@@ -13,9 +13,17 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
+// How long the browser keeps a visited page and its loading.tsx.
+const CLIENT_CACHE_SECONDS = 300;
+
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  experimental: {
+    // The same time for both. By default only loading.tsx is kept:
+    // every return to a tab shows the skeleton again.
+    staleTimes: { dynamic: CLIENT_CACHE_SECONDS, static: CLIENT_CACHE_SECONDS },
+  },
   // Trace from the workspace root, so that workspace packages get into the build.
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   // Next.js matches only whole path segments, so post-[id] can't be a route folder
