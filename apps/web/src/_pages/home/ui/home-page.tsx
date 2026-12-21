@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { POSTS_PAGE_SIZE } from "@/entities/post";
 import { currentUser } from "@/entities/user";
+import { formatPageTitle } from "@/shared/config";
 import { PageContainer } from "@/shared/ui/page-container";
 import { PostFeedServer } from "./post-feed-server";
 
@@ -26,6 +28,16 @@ function PostFeedSkeleton() {
       ))}
     </div>
   );
+}
+
+/**
+ * Tab title of the home page: its heading
+ * - Absolute: the template of the root layout doesn't apply to a page of the
+ *   same segment.
+ */
+export async function generateHomeMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Home");
+  return { title: { absolute: formatPageTitle(t("heading")) } };
 }
 
 /** Other users' posts: the heading comes first, the feed when it is loaded */
