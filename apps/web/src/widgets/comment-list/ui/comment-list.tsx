@@ -6,17 +6,16 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import type { CommentItem } from "./comment-item";
 import { CommentListItem } from "./comment-list-item";
 
+type CommentListProps = {
+  comments: readonly ComponentProps<typeof CommentItem>[];
+  postedCommentId?: Comment["id"];
+};
+
 /**
  * @param postedCommentId - the latest comment the user posted: it gets focus
  * and a fading highlight when it appears
  */
-export function CommentList({
-  comments,
-  postedCommentId,
-}: {
-  comments: readonly ComponentProps<typeof CommentItem>[];
-  postedCommentId?: Comment["id"];
-}) {
+export function CommentList({ comments, postedCommentId }: CommentListProps) {
   const t = useTranslations("CommentList");
   const headingId = useId();
 

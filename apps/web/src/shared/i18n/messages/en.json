@@ -14,12 +14,20 @@
   },
   "Home": {
     "heading": "Posts",
-    "emptyState": "No posts yet."
+    "emptyState": "No posts yet.",
+    "postsNotLoaded": {
+      "title": "Couldn’t load posts",
+      "text": "Something went wrong on our side. Please try again."
+    }
   },
   "Post": {
     "tabsLabel": "Post sections",
     "postTab": "Post",
-    "commentsTab": "Comments"
+    "commentsTab": "Comments",
+    "postNotLoaded": {
+      "title": "Couldn’t load the post",
+      "text": "Something went wrong on our side. Please try again."
+    }
   },
   "Error": {
     "homeLink": "Go to all posts",
@@ -42,6 +50,10 @@
     "heading": "Comments",
     "emptyTitle": "No comments yet",
     "emptyText": "Be the first to comment.",
+    "commentsNotLoaded": {
+      "title": "Couldn’t load comments",
+      "text": "Something went wrong on our side. Please try again."
+    },
     "deleteLabel": "Delete comment",
     "deleteUnavailable": "Deleting comments isn’t available yet"
   },
@@ -53,7 +65,8 @@
     "bodyPlaceholder": "Write a comment…",
     "submit": "Post comment",
     "submitting": "Posting…",
-    "sendFailed": "Comment wasn’t sent. Please try again.",
+    "sendFailed": "Not sent. Try again.",
+    "postNotLoaded": "Post didn’t load.",
     "emailWillBeShown": "Your email will be shown.",
     "errors": {
       "nameRequired": "Add a title.",

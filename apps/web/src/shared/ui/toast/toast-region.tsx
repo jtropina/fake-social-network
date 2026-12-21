@@ -11,18 +11,17 @@ import {
 
 import { toastQueue } from "./toast-queue";
 
+type ToastRegionProps = {
+  label: string;
+  closeLabel: string;
+};
+
 /**
  * Shows the toasts from showToast(). Mounted once per page.
  * @param label - accessible name of the region
  * @param closeLabel - accessible name of the close button
  */
-export function ToastRegion({
-  label,
-  closeLabel,
-}: {
-  label: string;
-  closeLabel: string;
-}) {
+export function ToastRegion({ label, closeLabel }: ToastRegionProps) {
   return (
     <AriaToastRegion
       queue={toastQueue}

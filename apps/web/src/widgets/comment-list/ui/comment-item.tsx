@@ -2,14 +2,13 @@ import type { ComponentProps } from "react";
 import type { Comment } from "@/entities/comment";
 import { UserBadge } from "@/entities/user";
 
-/** Author, then the comment title and text indented to the name */
-export function CommentItem({
-  comment,
-  author,
-}: {
+type CommentItemProps = {
   comment: Comment;
   author: ComponentProps<typeof UserBadge>;
-}) {
+};
+
+/** Author, then the comment title and text indented to the name */
+export function CommentItem({ comment, author }: CommentItemProps) {
   return (
     <article>
       <div className="flex items-start justify-between gap-12">

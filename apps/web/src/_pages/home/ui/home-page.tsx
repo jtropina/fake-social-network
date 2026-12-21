@@ -1,46 +1,52 @@
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
-import { POSTS_PAGE_SIZE, postQueries } from "@/entities/post";
+import { Suspense } from "react";
+import { POSTS_PAGE_SIZE } from "@/entities/post";
 import { currentUser } from "@/entities/user";
-import { fetchPostsPage } from "@/shared/api/index.server";
-import { getQueryClient } from "@/shared/lib/query-client";
 import { PageContainer } from "@/shared/ui/page-container";
-import { HomeFeed } from "./home-feed";
+import { PostFeedServer } from "./post-feed-server";
 
-/**
- * Other users' posts: the first page comes with the HTML
- * - a failure shows the error page, not an empty feed
- */
+/** Empty cards of the same layout as PostCard, while the feed is loading */
+function PostFeedSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="@container grid gap-list-item *:rounded-card *:border *:border-border-light *:bg-background-secondary *:px-card-inline *:py-card-block motion-safe:animate-pulse"
+    >
+      {Array.from({ length: POSTS_PAGE_SIZE }, (_, index) => (
+        <div
+          key={index}
+          className="grid grid-cols-[12.5rem_minmax(0,1fr)] items-start gap-24 @max-xl:grid-cols-1 @max-xl:gap-12"
+        >
+          <span className="size-avatar-medium rounded-full bg-background-hover" />
+          <span className="grid gap-8">
+            <span className="h-24 w-1/2 rounded-control bg-background-hover" />
+            <span className="h-24 w-3/4 rounded-control bg-background-hover" />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Other users' posts: the heading comes first, the feed when it is loaded */
 export async function HomePage() {
   const t = await getTranslations("Home");
-  const excludeAuthorId = currentUser.id;
-  const queryClient = getQueryClient();
-
-  await queryClient.fetchInfiniteQuery({
-    ...postQueries.feed(excludeAuthorId),
-    // The route handler's relative path works only in the browser
-    queryFn: async ({ pageParam }) => {
-      const page = await fetchPostsPage({
-        page: pageParam,
-        pageSize: POSTS_PAGE_SIZE,
-        excludeAuthorId,
-      });
-      if (!page.ok) {
-        throw new Error(`Posts page not loaded: ${page.error.code}`);
-      }
-      return page.value;
-    },
-    retry: false,
-  });
 
   return (
     <PageContainer width="wide">
       <h1 className="mb-heading text-heading-primary text-balance">
         {t("heading")}
       </h1>
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <HomeFeed excludeAuthorId={excludeAuthorId} />
-      </HydrationBoundary>
+      {/* Not in the Tab order: RetryButton focuses it from code when it disappears */}
+      <section
+        aria-label={t("heading")}
+        tabIndex={-1}
+        className="rounded-card outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <Suspense fallback={<PostFeedSkeleton />}>
+          <PostFeedServer excludeAuthorId={currentUser.id} />
+        </Suspense>
+      </section>
     </PageContainer>
   );
 }

@@ -1,16 +1,14 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "@/shared/lib/style";
 
-/** Announced as soon as it appears (role="alert") */
-export function ErrorMessage({
-  icon,
-  className,
-  children,
-}: {
+type ErrorMessageProps = {
   icon?: ReactElement;
   className?: string;
   children: ReactNode;
-}) {
+};
+
+/** Announced as soon as it appears (role="alert") */
+export function ErrorMessage({ icon, className, children }: ErrorMessageProps) {
   return (
     <p
       role="alert"

@@ -28,16 +28,17 @@ function revealComment(element: HTMLLIElement | null) {
   });
 }
 
+type CommentListItemProps = ComponentProps<typeof CommentItem> & {
+  isPosted: boolean;
+};
+
 /**
  * List item with a comment
  * @param isPosted - a just-posted comment: it gets focus, the page scrolls to
  * it, and its accent background fades out on its own (a newer posted comment
  * doesn't cut the fade short)
  */
-export function CommentListItem({
-  isPosted,
-  ...props
-}: ComponentProps<typeof CommentItem> & { isPosted: boolean }) {
+export function CommentListItem({ isPosted, ...props }: CommentListItemProps) {
   // Set once, when the comment appears: later props don't restart it
   const [isHighlighted, setIsHighlighted] = useState(isPosted);
   const endHighlight = useCallback(() => setIsHighlighted(false), []);

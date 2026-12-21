@@ -31,13 +31,12 @@ const AVATAR_BY_USER_ROLE = {
   },
 } as const satisfies AvatarByUserRole;
 
-export function Avatar({
-  userRole,
-  size,
-}: {
+type AvatarProps = {
   userRole: UserRole;
   size: AvatarSize;
-}) {
+};
+
+export function Avatar({ userRole, size }: AvatarProps) {
   const { className, icon } = AVATAR_BY_USER_ROLE[userRole];
 
   return (

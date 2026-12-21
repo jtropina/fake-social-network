@@ -11,11 +11,9 @@ import {
   getButtonClassName,
 } from "./button-template";
 
-export function ButtonLink({
-  className,
-  children,
-  ...props
-}: LinkProps & Omit<ButtonTemplateProps, "isPending">) {
+type ButtonLinkProps = LinkProps & Omit<ButtonTemplateProps, "isPending">;
+
+export function ButtonLink({ className, children, ...props }: ButtonLinkProps) {
   return (
     <AriaLink
       {...props}

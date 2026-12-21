@@ -6,6 +6,7 @@ export const ERROR_CODES = [
   "external_api_timeout",
   "external_api_unavailable", // network error, 5xx, 429
   "external_api_invalid_response",
+  "external_api_rejected_request", // another status, a bug in the app's request
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -33,6 +34,7 @@ const STATUS = {
   external_api_timeout: 504,
   external_api_unavailable: 502,
   external_api_invalid_response: 502,
+  external_api_rejected_request: 500,
 } as const satisfies Record<ErrorCode, number>;
 
 export function mapErrorCodeToHTTPStatus(

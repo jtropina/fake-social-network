@@ -15,6 +15,7 @@ const EXPECTED_STATUS = {
   external_api_timeout: 504,
   external_api_unavailable: 502,
   external_api_invalid_response: 502,
+  external_api_rejected_request: 500,
 } as const satisfies Record<ErrorCode, number>;
 
 describe("error code catalog", () => {

@@ -14,7 +14,8 @@ export const EXTERNAL_API_TIMEOUT_MS = 5000;
  * Explanation:
  * - Invalid user's input must be validated and rejected before a call to external API.
  * - A 400 from the external API means the server's request is wrong (a bug, not the user's input),
- *   so server must respond with a 5xx error instead of passing through the 400 error.
+ *   so server must respond with a 5xx error (external_api_rejected_request)
+ *   instead of passing through the 400 error.
  */
 export type ExternalApiErrorCode = {
   code: Extract<ErrorCode, "not_found" | `external_api_${string}`>;
@@ -53,15 +54,13 @@ function buildRawRequest(request: ReadRequest | WriteRequest): RequestInit {
       };
 }
 
-function mapResponseToErrorCode(
-  status: number,
-): ExternalApiErrorCode | undefined {
+function mapResponseToErrorCode(status: number): ExternalApiErrorCode {
   if (status === 404) return { code: "not_found" };
   if (status >= 500 || status === 429) {
     return { code: "external_api_unavailable" };
   }
   // Another status means the server's request is wrong (a bug)
-  return undefined;
+  return { code: "external_api_rejected_request" };
 }
 
 function mapErrorToErrorCode(error: unknown): ExternalApiErrorCode | undefined {
@@ -82,7 +81,7 @@ function mapErrorToErrorCode(error: unknown): ExternalApiErrorCode | undefined {
  * - Waits at most EXTERNAL_API_TIMEOUT_MS.
  * - Checks the body with the schema.
  * - Maps expected responses and errors to app's error codes, to pass to the client.
- * - Throws for unexpected responses (400 - the request is wrong, a server bug).
+ * - Logs an unexpected status (400 - the request is wrong, a server bug).
  * - Re-throws unexpected errors that didn't pass the mapping to ExternalApiErrorCode (a bug, Next.js flow error)
  */
 export async function fetchOnServer<S extends z.ZodType>(
@@ -98,8 +97,8 @@ export async function fetchOnServer<S extends z.ZodType>(
     if (!response.ok) {
       await response.body?.cancel();
       const appErrorCode = mapResponseToErrorCode(response.status);
-      if (appErrorCode === undefined) {
-        throw new Error(
+      if (appErrorCode.code === "external_api_rejected_request") {
+        console.error(
           `Request to ${url.href} failed with unexpected status ${response.status}`,
         );
       }

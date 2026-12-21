@@ -1,16 +1,13 @@
 import type { ReactNode } from "react";
 
-export function ErrorPage({
-  code,
-  title,
-  text,
-  actions,
-}: {
+type ErrorPageProps = {
   code: number;
   title: string;
   text: string;
   actions?: ReactNode;
-}) {
+};
+
+export function ErrorPage({ code, title, text, actions }: ErrorPageProps) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-24 gap-y-12">

@@ -1,17 +1,19 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "@/shared/lib/style";
 
+type BadgeProps = {
+  tone?: "accent" | "error";
+  icon?: ReactElement;
+  className?: string;
+  children?: ReactNode;
+};
+
 export function Badge({
   tone = "accent",
   icon,
   className,
   children,
-}: {
-  tone?: "accent" | "error";
-  icon?: ReactElement;
-  className?: string;
-  children?: ReactNode;
-}) {
+}: BadgeProps) {
   return (
     <span
       className={cn(
