@@ -1,0 +1,96 @@
+{
+  "Metadata": {
+    "description": "Read posts from the community and join the conversation in the comments."
+  },
+  "ThemeToggle": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "LocaleSelect": {
+    "label": "Language",
+    "error": "Couldn’t change the language. Try again."
+  },
+  "Home": {
+    "heading": "Posts",
+    "emptyState": "No posts yet.",
+    "postsNotLoaded": {
+      "title": "Couldn’t load posts",
+      "text": "Something went wrong on our side. Please try again."
+    }
+  },
+  "Post": {
+    "tabsLabel": "Post sections",
+    "postTab": "Post",
+    "commentsTab": "Comments",
+    "postNotLoaded": {
+      "title": "Couldn’t load the post",
+      "text": "Something went wrong on our side. Please try again."
+    }
+  },
+  "Error": {
+    "homeLink": "Go to all posts",
+    "retry": "Try again",
+    "notFound": {
+      "title": "Not found",
+      "text": "Sorry, we couldn’t find that page. The URL may have a typo."
+    },
+    "serverError": {
+      "title": "Server error",
+      "text": "We’re experiencing an unexpected error. Please try again in a moment."
+    }
+  },
+  "PostFeed": {
+    "loadMore": "Show More",
+    "loadMoreError": "Couldn’t load more posts. Try again.",
+    "postCardLabel": "Post by {authorName}: {title}"
+  },
+  "CommentList": {
+    "heading": "Comments",
+    "emptyTitle": "No comments yet",
+    "emptyText": "Be the first to comment.",
+    "commentsNotLoaded": {
+      "title": "Couldn’t load comments",
+      "text": "Something went wrong on our side. Please try again."
+    },
+    "deleteLabel": "Delete comment",
+    "deleteUnavailable": "Deleting comments isn’t available yet"
+  },
+  "CommentForm": {
+    "formLabel": "Add a comment",
+    "nameLabel": "Title",
+    "namePlaceholder": "To test a sending error, type “{word}”",
+    "bodyLabel": "Comment",
+    "bodyPlaceholder": "Write a comment…",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
+    "submit": "Post comment",
+    "submitting": "Posting…",
+    "sendFailed": "Not sent. Try again.",
+    "postNotLoaded": "Post didn’t load.",
+    "emailWillBeShown": "Your email will be shown.",
+    "errors": {
+      "nameRequired": "Add a title.",
+      "bodyRequired": "Write your comment.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter an email like name@example.com.",
+      "emailRegistered": "This email belongs to a registered user. Enter a different one.",
+      "tooShort": "Enter at least {min, number} characters.",
+      "linkNotAllowed": "Remove the link: links aren’t allowed."
+    }
+  },
+  "User": {
+    "guestName": "Guest {username}"
+  },
+  "Session": {
+    "logIn": "Log in",
+    "logInError": "Couldn’t log in. Try again.",
+    "logOut": "Log out",
+    "logOutError": "Couldn’t log out. Try again."
+  },
+  "Toast": {
+    "regionLabel": "Notifications",
+    "close": "Close"
+  }
+}

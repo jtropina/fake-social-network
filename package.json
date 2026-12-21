@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": "^26.0.0"
+    "node": "26.15.1"
   },
   "scripts": {
     "prepare": "husky",
@@ -16,7 +16,8 @@
     "typecheck": "pnpm --recursive run typecheck",
     "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:fsd": "pnpm --recursive run lint:fsd",
-    "test": "pnpm --recursive run test"
+    "test": "pnpm --recursive run test",
+    "test:coverage": "pnpm --recursive run test:coverage"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

@@ -1,0 +1,96 @@
+{
+  "Metadata": {
+    "description": "Читайте посты сообщества и присоединяйтесь к обсуждению в комментариях."
+  },
+  "ThemeToggle": {
+    "label": "Тема",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
+  },
+  "LocaleSelect": {
+    "label": "Язык",
+    "error": "Не удалось сменить язык. Попробуйте ещё раз."
+  },
+  "Home": {
+    "heading": "Посты",
+    "emptyState": "Постов пока нет.",
+    "postsNotLoaded": {
+      "title": "Не удалось загрузить посты",
+      "text": "Что-то пошло не так на нашей стороне. Попробуйте ещё раз."
+    }
+  },
+  "Post": {
+    "tabsLabel": "Разделы поста",
+    "postTab": "Пост",
+    "commentsTab": "Комментарии",
+    "postNotLoaded": {
+      "title": "Не удалось загрузить пост",
+      "text": "Что-то пошло не так на нашей стороне. Попробуйте ещё раз."
+    }
+  },
+  "Error": {
+    "homeLink": "Ко всем постам",
+    "retry": "Повторить",
+    "notFound": {
+      "title": "Страница не найдена",
+      "text": "Такой страницы нет. Возможно, в адресе опечатка."
+    },
+    "serverError": {
+      "title": "Ошибка сервера",
+      "text": "Произошла непредвиденная ошибка. Попробуйте ещё раз через минуту."
+    }
+  },
+  "PostFeed": {
+    "loadMore": "Показать ещё",
+    "loadMoreError": "Не удалось загрузить посты. Попробуйте ещё раз.",
+    "postCardLabel": "Пост автора {authorName}: {title}"
+  },
+  "CommentList": {
+    "heading": "Комментарии",
+    "emptyTitle": "Комментариев пока нет",
+    "emptyText": "Оставьте первый комментарий.",
+    "commentsNotLoaded": {
+      "title": "Не удалось загрузить комментарии",
+      "text": "Что-то пошло не так на нашей стороне. Попробуйте ещё раз."
+    },
+    "deleteLabel": "Удалить комментарий",
+    "deleteUnavailable": "Удаление комментариев пока недоступно"
+  },
+  "CommentForm": {
+    "formLabel": "Новый комментарий",
+    "nameLabel": "Заголовок",
+    "namePlaceholder": "Для ошибки отправки: «{word}»",
+    "bodyLabel": "Комментарий",
+    "bodyPlaceholder": "Напишите комментарий…",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
+    "submit": "Отправить",
+    "submitting": "Отправка…",
+    "sendFailed": "Ошибка отправки.",
+    "postNotLoaded": "Пост не загрузился.",
+    "emailWillBeShown": "Ваш email будет виден после отправки комментария.",
+    "errors": {
+      "nameRequired": "Добавьте заголовок.",
+      "bodyRequired": "Напишите комментарий.",
+      "emailRequired": "Введите email.",
+      "emailInvalid": "Введите email в формате name@example.com.",
+      "emailRegistered": "Этот email принадлежит зарегистрированному пользователю. Введите другой.",
+      "tooShort": "Введите не меньше {min, number} символов.",
+      "linkNotAllowed": "Уберите ссылку: ссылки добавлять нельзя."
+    }
+  },
+  "User": {
+    "guestName": "Гость {username}"
+  },
+  "Session": {
+    "logIn": "Войти",
+    "logInError": "Не удалось войти. Попробуйте ещё раз.",
+    "logOut": "Выйти",
+    "logOutError": "Не удалось выйти. Попробуйте ещё раз."
+  },
+  "Toast": {
+    "regionLabel": "Уведомления",
+    "close": "Закрыть"
+  }
+}
