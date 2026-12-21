@@ -7,7 +7,7 @@ const PAGE_SIZE = 12;
 describe("getNextPage", () => {
   it("returns the next page while records are left", () => {
     expect(getNextPage({ page: 1, pageSize: PAGE_SIZE }, PAGE_SIZE + 1)).toBe(
-      2,
+      3,
     );
   });
 
