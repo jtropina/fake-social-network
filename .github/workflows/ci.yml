@@ -17,59 +17,80 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
-  # Every check runs even if an earlier one failed:
-  # one run shows all the problems.
-  checks:
+  # One job per check: a pull request shows which one failed
+  format:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
 
-      - name: Install dependencies
-        id: install
-        run: pnpm install --frozen-lockfile
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The linter needs the types of the messages
+      - run: pnpm --filter web exec next typegen
+      - run: pnpm lint
 
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm format:check
+  fsd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm lint:fsd
 
-      # Goes before the linter, which needs the types generated here
-      - name: Check types
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm typecheck
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
 
-      - name: Lint
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm lint
+  # Low coverage only warns, it never fails the job
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:coverage || echo "::warning title=Coverage::Coverage is below the thresholds, see the log of this job"
 
-      - name: Check FSD boundaries
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm lint:fsd
-
-      - name: Run tests
-        id: tests
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test
-
-      # Low coverage only warns, it never fails the job
-      - name: Check coverage
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
-        run: pnpm test:coverage || echo "::warning title=Coverage::Coverage is below the thresholds, see the log of this step"
-
-      - name: Build
-        id: build
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm build
-
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
       - name: Check that the browser gets no source maps
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: apps/web/.next/standalone/apps/web
         run: |
           found=$(find .next/static public -name '*.map'; grep -rl sourceMappingURL .next/static public || true)
