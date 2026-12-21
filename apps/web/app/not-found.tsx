@@ -1,1 +1,4 @@
-export { NotFoundPage as default } from "@/_pages/error";
+export {
+  generateNotFoundMetadata as generateMetadata,
+  NotFoundPage as default,
+} from "@/_pages/error";
