@@ -64,8 +64,20 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm lint:fsd
 
+  # Fails on high and critical vulnerabilities only:
+  # a new advisory may turn any pull request red, not only one that changed dependencies.
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm audit --audit-level=high
+
   test:
-    needs: [format, typecheck, lint, fsd]
+    needs: [format, typecheck, lint, fsd, audit]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
