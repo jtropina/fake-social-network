@@ -75,9 +75,7 @@ export function UserBadge({
           {isGuest ? t("guestName", { username }) : name}
         </span>
         {isEmailVisible && email && (
-          <span className="text-sm wrap-anywhere text-text-secondary">
-            {email}
-          </span>
+          <span className="truncate text-sm text-text-secondary">{email}</span>
         )}
       </span>
     </>

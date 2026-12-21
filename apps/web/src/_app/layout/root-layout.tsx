@@ -45,21 +45,25 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   siteNameAccent={SITE_NAME_ACCENT}
                   siteName={SITE_NAME_REST}
                 >
-                  <LocaleSelect />
-                  <ThemeToggle />
-                  {isLoggedIn ? (
-                    <>
-                      <UserBadge
-                        type="user"
-                        userId={currentUser.id}
-                        name={currentUser.name}
-                        email={currentUser.email}
-                      />
-                      <LogoutButton />
-                    </>
-                  ) : (
-                    <LoginButton />
-                  )}
+                  <div className="flex flex-wrap items-center justify-end gap-x-16 gap-y-12">
+                    <LocaleSelect />
+                    <ThemeToggle />
+                  </div>
+                  <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-16 gap-y-12">
+                    {isLoggedIn ? (
+                      <>
+                        <UserBadge
+                          type="user"
+                          userId={currentUser.id}
+                          name={currentUser.name}
+                          email={currentUser.email}
+                        />
+                        <LogoutButton />
+                      </>
+                    ) : (
+                      <LoginButton />
+                    )}
+                  </div>
                 </Header>
                 {children}
                 <ToastRegion label={t("regionLabel")} closeLabel={t("close")} />
