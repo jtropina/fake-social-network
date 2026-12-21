@@ -1,18 +1,26 @@
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import type { Comment } from "@/entities/comment";
+import { type ReactNode, Suspense } from "react";
 import { fetchPost, fetchPostComments } from "@/shared/api/index.server";
 import { PageContainer } from "@/shared/ui/page-container";
 import { parsePostId } from "../model/parse-post-id";
+import { CommentCountBadge } from "./comment-count-badge";
+import { CommentListServer } from "./comment-list-server";
+import { JustPostedCommentsProvider } from "./just-posted-comments-provider";
 import { PostHeader } from "./post-header";
 import { PostTabsWithComments } from "./post-tabs-with-comments";
 
-/** Makes every comment author a guest, until registered users are matched by email. */
-function toGuestComments(comments: readonly Comment[]) {
-  return comments.map((comment) => ({
-    comment,
-    author: { type: "guest", email: comment.email } as const,
-  }));
+/** One empty comment of the same layout as CommentItem: their number is unknown */
+function CommentListSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid gap-8 py-list-item-divided *:bg-background-hover motion-safe:animate-pulse"
+    >
+      <span className="size-avatar-medium rounded-full" />
+      <span className="ms-48 h-24 w-1/3 rounded-control" />
+      <span className="ms-48 h-48 w-2/3 rounded-control" />
+    </div>
+  );
 }
 
 type PostPageProps = {
@@ -22,9 +30,9 @@ type PostPageProps = {
 
 /**
  * Layout of both post URLs: it stays mounted when the tab changes
- * - Loads the post and its comments at the same time.
+ * - Requests the post and its comments at the same time, waits only for the post.
  * - A missing post or an invalid id shows the not found page.
- * - Another failure of either request shows the error page.
+ * - Another failure of the post request shows the error page.
  * @param children - the route page (renders nothing)
  * @param params - the route parameters with the post id
  */
@@ -33,34 +41,46 @@ export async function PostPage({ children, params }: PostPageProps) {
 
   if (!postId.ok) notFound();
 
-  const [result, commentsResult] = await Promise.all([
-    fetchPost(postId.value),
-    fetchPostComments(postId.value),
-  ]);
+  const commentsPromise = fetchPostComments(postId.value);
+  const loadedCountPromise = commentsPromise.then((comments) =>
+    comments.ok ? comments.value.length : undefined,
+  );
+  const result = await fetchPost(postId.value);
 
   if (!result.ok) {
     if (result.error.code === "not_found") notFound();
     throw new Error(`Post not loaded: ${result.error.code}`);
   }
 
-  if (!commentsResult.ok) {
-    throw new Error(`Comments not loaded: ${commentsResult.error.code}`);
-  }
-
   const { post, author } = result.value;
-  const comments = toGuestComments(commentsResult.value);
 
   return (
     <PageContainer>
       <article className="rounded-card border border-border-light bg-background-secondary px-post-inline py-post-block">
         <PostHeader title={post.title} author={author} />
-        <PostTabsWithComments
-          postId={post.id}
-          postPanel={
-            <p className="max-w-[62ch] whitespace-pre-line">{post.body}</p>
-          }
-          initialComments={comments}
-        />
+        <JustPostedCommentsProvider postId={post.id}>
+          <PostTabsWithComments
+            postPanel={
+              <p className="max-w-[62ch] whitespace-pre-line">{post.body}</p>
+            }
+            commentList={
+              // Not in the Tab order: RetryButton focuses it from code when it disappears
+              <div
+                tabIndex={-1}
+                className="rounded-card outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                <Suspense fallback={<CommentListSkeleton />}>
+                  <CommentListServer commentsPromise={commentsPromise} />
+                </Suspense>
+              </div>
+            }
+            commentCountBadge={
+              <Suspense>
+                <CommentCountBadge loadedCountPromise={loadedCountPromise} />
+              </Suspense>
+            }
+          />
+        </JustPostedCommentsProvider>
       </article>
       {children}
     </PageContainer>

@@ -11,7 +11,6 @@ import {
   type TabsProps as AriaTabsProps,
 } from "react-aria-components";
 import { ROUTES } from "@/shared/config";
-import { Badge } from "@/shared/ui/badge";
 
 const TAB_CLASS_NAME =
   "relative -mb-px inline-flex min-h-touch-target cursor-pointer items-center gap-8 px-12 py-8 rounded-t-link-focus border-b-3 border-transparent font-semibold whitespace-nowrap text-text-secondary outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-accent data-hovered:text-text-primary data-hovered:not-data-selected:border-accent/40 data-selected:border-accent data-selected:text-text-primary data-disabled:cursor-not-allowed data-disabled:opacity-60";
@@ -26,19 +25,19 @@ type PostTabId = "post" | "comments";
 type PostTabsProps = Omit<AriaTabsProps, "children"> & {
   postPanel: ReactNode;
   commentsPanel: ReactNode;
-  commentCount?: number;
+  commentCountBadge: ReactNode;
 };
 
 /**
  * Post and Comments tabs, each with its own URL (the URL selects the tab)
  * @param postPanel - content of the Post tab
  * @param commentsPanel - content of the Comments tab
- * @param commentCount - badge in the Comments tab, none if not given
+ * @param commentCountBadge - shown in the Comments tab after its name
  */
 export function PostTabs({
   postPanel,
   commentsPanel,
-  commentCount,
+  commentCountBadge,
   ...props
 }: PostTabsProps) {
   const t = useTranslations("Post");
@@ -67,8 +66,7 @@ export function PostTabs({
           routerOptions={TAB_ROUTER_OPTIONS}
           className={TAB_CLASS_NAME}
         >
-          {t("commentsTab")}{" "}
-          {commentCount !== undefined && <Badge>{commentCount}</Badge>}
+          {t("commentsTab")} {commentCountBadge}
         </Tab>
       </TabList>
       {/* Hidden panels stay mounted: their state survives a tab switch */}
