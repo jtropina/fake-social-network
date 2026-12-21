@@ -15,10 +15,10 @@ type PostHeaderProps = {
  * - Another failure shows a placeholder with a retry.
  */
 export async function PostHeader({ postId }: PostHeaderProps) {
-  const response = await getPost(postId);
+  const result = await getPost(postId);
 
-  if (!response.ok) {
-    if (response.error.code === "not_found") notFound();
+  if (!result.ok) {
+    if (result.error.code === "not_found") notFound();
 
     const t = await getTranslations();
     return (
@@ -32,7 +32,7 @@ export async function PostHeader({ postId }: PostHeaderProps) {
     );
   }
 
-  const { post, author } = response.value;
+  const { post, author } = result.value;
 
   return (
     <header>

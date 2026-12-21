@@ -30,8 +30,8 @@ describe("getPostPageState", () => {
     ["with comments", ok([COMMENT]), [COMMENT]],
     ["without comments", ok([]), []],
     ["whose comments failed", COMMENTS_FAILED, undefined],
-  ])("shows a post %s", (_name, commentsResponse, comments) => {
-    expect(getPostPageState(ok(POST), commentsResponse)).toEqual({
+  ])("shows a post %s", (_name, commentsResult, comments) => {
+    expect(getPostPageState(ok(POST), commentsResult)).toEqual({
       type: "ready",
       post: POST,
       comments,
@@ -41,9 +41,9 @@ describe("getPostPageState", () => {
   it.each([
     ["an empty list", ok([])],
     ["a failure", COMMENTS_FAILED],
-  ])("finds no post by its 404, comments are %s", (_name, commentsResponse) => {
+  ])("finds no post by its 404, comments are %s", (_name, commentsResult) => {
     expect(
-      getPostPageState(err({ code: "not_found" }), commentsResponse),
+      getPostPageState(err({ code: "not_found" }), commentsResult),
     ).toEqual({ type: "post_not_exist" });
   });
 
@@ -52,11 +52,11 @@ describe("getPostPageState", () => {
     ["a failure", COMMENTS_FAILED, undefined],
   ])(
     "knows that a post with a broken body exists, comments are %s",
-    (_name, commentsResponse, comments) => {
+    (_name, commentsResult, comments) => {
       expect(
         getPostPageState(
           err({ code: "external_api_invalid_response" }),
-          commentsResponse,
+          commentsResult,
         ),
       ).toEqual({ type: "ready", post: undefined, comments });
     },
@@ -76,8 +76,8 @@ describe("getPostPageState", () => {
       ["a failure", COMMENTS_FAILED],
     ])(
       "doesn't know if the post exists, comments are %s",
-      (_name, commentsResponse) => {
-        expect(getPostPageState(err({ code }), commentsResponse)).toEqual({
+      (_name, commentsResult) => {
+        expect(getPostPageState(err({ code }), commentsResult)).toEqual({
           type: "data_source_unavailable",
         });
       },

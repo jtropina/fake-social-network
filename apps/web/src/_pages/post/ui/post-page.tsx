@@ -61,8 +61,8 @@ export async function PostPage({ children, params }: PostPageProps) {
   const statePromise = Promise.all([
     getPost(postId.value),
     fetchPostComments(postId.value),
-  ]).then(([postResponse, commentsResponse]) =>
-    getPostPageState(postResponse, commentsResponse),
+  ]).then(([postResult, commentsResult]) =>
+    getPostPageState(postResult, commentsResult),
   );
   const loadedCountPromise = statePromise.then((state) =>
     state.type === "ready" ? state.comments?.length : undefined,

@@ -19,22 +19,20 @@ export type PostPageState =
  * - When that request failed, at least one comment proves that the post exists.
  */
 export function getPostPageState(
-  postResponse: Awaited<ReturnType<typeof fetchPost>>,
-  commentsResponse: Awaited<ReturnType<typeof fetchPostComments>>,
+  postResult: Awaited<ReturnType<typeof fetchPost>>,
+  commentsResult: Awaited<ReturnType<typeof fetchPostComments>>,
 ): PostPageState {
-  const loadedComments = commentsResponse.ok
-    ? commentsResponse.value
-    : undefined;
+  const loadedComments = commentsResult.ok ? commentsResult.value : undefined;
 
-  if (postResponse.ok) {
+  if (postResult.ok) {
     return {
       type: "ready",
-      post: postResponse.value,
+      post: postResult.value,
       comments: loadedComments,
     };
   }
 
-  const { code } = postResponse.error;
+  const { code } = postResult.error;
   switch (code) {
     case "not_found":
       return { type: "post_not_exist" };

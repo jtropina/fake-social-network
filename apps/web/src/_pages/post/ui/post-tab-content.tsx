@@ -16,10 +16,10 @@ export async function PostTabContent({ params }: PostTabContentProps) {
 
   if (!postId.ok) notFound();
 
-  const response = await getPost(postId.value);
+  const result = await getPost(postId.value);
 
-  if (!response.ok) {
-    if (response.error.code === "not_found") notFound();
+  if (!result.ok) {
+    if (result.error.code === "not_found") notFound();
 
     // The retry button is in the header, in place of the author and title
     const t = await getTranslations("Post");
@@ -27,8 +27,6 @@ export async function PostTabContent({ params }: PostTabContentProps) {
   }
 
   return (
-    <p className="max-w-[62ch] whitespace-pre-line">
-      {response.value.post.body}
-    </p>
+    <p className="max-w-[62ch] whitespace-pre-line">{result.value.post.body}</p>
   );
 }
