@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
+import { currentUser } from "@/entities/user";
 import { hasSession } from "@/entities/user/index.server";
 import { fetchPostComments } from "@/shared/api/index.server";
 import { PageContainer } from "@/shared/ui/page-container";
@@ -103,7 +104,11 @@ export async function PostPage({ children, params }: PostPageProps) {
             }
             commentCountBadge={
               <Suspense>
-                <CommentCountBadge loadedCountPromise={loadedCountPromise} />
+                <CommentCountBadge
+                  postId={postId.value}
+                  userId={isGuest ? undefined : currentUser.id}
+                  loadedCountPromise={loadedCountPromise}
+                />
               </Suspense>
             }
           />
