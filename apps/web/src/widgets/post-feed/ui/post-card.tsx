@@ -7,6 +7,13 @@ import { ROUTES } from "@/shared/config";
 import { cn } from "@/shared/lib/style";
 import { type PublicUser, UserBadge } from "@/entities/user";
 
+type PostCardProps = {
+  post: Post;
+  author: PublicUser;
+  mode: "snippet" | "full";
+  headingLevel?: 2 | 3;
+};
+
 /**
  * @param mode - snippet: the first words of the text; full: the whole text
  * @param headingLevel - 3 when the card sits under a feed heading
@@ -16,12 +23,7 @@ export function PostCard({
   author,
   mode,
   headingLevel = 2,
-}: {
-  post: Post;
-  author: PublicUser;
-  mode: "snippet" | "full";
-  headingLevel?: 2 | 3;
-}) {
+}: PostCardProps) {
   const t = useTranslations("PostFeed");
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const isSnippet = mode === "snippet";

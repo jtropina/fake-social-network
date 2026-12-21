@@ -3,15 +3,17 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
 
+type LoadMoreButtonProps = {
+  isPending: boolean;
+  hasError: boolean;
+  onLoadMore: () => void;
+};
+
 export function LoadMoreButton({
   isPending,
   hasError,
   onLoadMore,
-}: {
-  isPending: boolean;
-  hasError: boolean;
-  onLoadMore: () => void;
-}) {
+}: LoadMoreButtonProps) {
   const t = useTranslations("PostFeed");
 
   return (

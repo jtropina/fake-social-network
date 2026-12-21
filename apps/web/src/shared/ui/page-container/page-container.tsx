@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/style";
 
+type PageContainerProps = {
+  width?: "narrow" | "wide";
+  children: ReactNode;
+};
+
 export function PageContainer({
   width = "narrow",
   children,
-}: {
-  width?: "narrow" | "wide";
-  children: ReactNode;
-}) {
+}: PageContainerProps) {
   return (
     <main
       className={cn(

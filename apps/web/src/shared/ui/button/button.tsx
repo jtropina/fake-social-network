@@ -11,11 +11,13 @@ import {
 } from "./button-template";
 import type { ButtonProps as AriaButtonProps } from "react-aria-components";
 
+type ButtonProps = AriaButtonProps & ButtonTemplateProps;
+
 export function Button({
   isPending = false,
   className,
   ...props
-}: AriaButtonProps & ButtonTemplateProps) {
+}: ButtonProps) {
   return (
     <AriaButton
       {...props}

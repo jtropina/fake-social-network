@@ -1,14 +1,12 @@
 import type { ReactElement } from "react";
 
-export function EmptyState({
-  icon,
-  title,
-  subtitle,
-}: {
+type EmptyStateProps = {
   icon: ReactElement;
   title: string;
   subtitle: string;
-}) {
+};
+
+export function EmptyState({ icon, title, subtitle }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center text-center">
       <span

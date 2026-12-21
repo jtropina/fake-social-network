@@ -22,6 +22,12 @@ const CURRENT_USER_AUTHOR = {
   email: currentUser.email,
 } as const satisfies CommentEntry["author"];
 
+type PostTabsWithCommentsProps = {
+  postId: Post["id"];
+  postPanel: ReactNode;
+  initialComments: readonly CommentEntry[];
+};
+
 /**
  * Post tabs with the comment form and list: a posted comment goes to the end
  * of the list, gets focus and a highlight, and the Comments tab badge counts it
@@ -33,11 +39,7 @@ export function PostTabsWithComments({
   postId,
   postPanel,
   initialComments,
-}: {
-  postId: Post["id"];
-  postPanel: ReactNode;
-  initialComments: readonly CommentEntry[];
-}) {
+}: PostTabsWithCommentsProps) {
   const [comments, setComments] = useState(initialComments);
   const [postedCommentId, setPostedCommentId] = useState<Comment["id"]>();
 

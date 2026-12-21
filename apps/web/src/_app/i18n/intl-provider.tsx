@@ -19,13 +19,13 @@ const CLIENT_NAMESPACES = [
   "Session",
 ] as const satisfies readonly (keyof Messages)[];
 
+type IntlProviderProps = Readonly<{ children: ReactNode }>;
+
 /**
  * Gives client components the locale and time zone of the request, and the
  * messages of the client namespaces.
  */
-export async function IntlProvider({
-  children,
-}: Readonly<{ children: ReactNode }>) {
+export async function IntlProvider({ children }: IntlProviderProps) {
   const messages = pickMessages(await getMessages(), CLIENT_NAMESPACES);
   return (
     <NextIntlClientProvider messages={messages}>

@@ -56,6 +56,16 @@ function moveFocusBetweenPosts(event: KeyboardEvent<HTMLUListElement>) {
   focusPostTitle(list, nextIndex);
 }
 
+type PostFeedProps = {
+  posts: readonly Pick<ComponentProps<typeof PostCard>, "post" | "author">[];
+  hasMore: boolean;
+  isFetchingMore: boolean;
+  hasLoadMoreError?: boolean;
+  onLoadMore: () => void;
+  emptyState: ReactNode;
+  heading?: string;
+};
+
 /**
  * Posts loaded so far and a "Show More" button; the caller loads the pages
  * @param hasMore - there is a next page, shows the button
@@ -72,15 +82,7 @@ export function PostFeed({
   onLoadMore,
   emptyState,
   heading,
-}: {
-  posts: readonly Pick<ComponentProps<typeof PostCard>, "post" | "author">[];
-  hasMore: boolean;
-  isFetchingMore: boolean;
-  hasLoadMoreError?: boolean;
-  onLoadMore: () => void;
-  emptyState: ReactNode;
-  heading?: string;
-}) {
+}: PostFeedProps) {
   const headingId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   // Post count when "Show More" was pressed: the first new post title gets focus

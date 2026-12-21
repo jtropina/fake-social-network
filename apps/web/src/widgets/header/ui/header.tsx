@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function Header({
-  siteNameAccent,
-  siteName,
-  children,
-}: {
+type HeaderProps = {
   siteNameAccent?: string;
   siteName: string;
   children?: ReactNode;
-}) {
+};
+
+export function Header({ siteNameAccent, siteName, children }: HeaderProps) {
   return (
     <header className="border-b border-border-light bg-background-secondary">
       <div className="mx-auto flex min-h-header max-w-page-wide items-center gap-16 px-page-inline">

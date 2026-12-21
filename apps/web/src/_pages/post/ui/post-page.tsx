@@ -15,6 +15,11 @@ function toGuestComments(comments: readonly Comment[]) {
   }));
 }
 
+type PostPageProps = {
+  children: ReactNode;
+  params: Promise<{ id: string }>;
+};
+
 /**
  * Layout of both post URLs: it stays mounted when the tab changes
  * - Loads the post and its comments at the same time.
@@ -23,13 +28,7 @@ function toGuestComments(comments: readonly Comment[]) {
  * @param children - the route page (renders nothing)
  * @param params - the route parameters with the post id
  */
-export async function PostPage({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: Promise<{ id: string }>;
-}) {
+export async function PostPage({ children, params }: PostPageProps) {
   const postId = parsePostId((await params).id);
 
   if (!postId.ok) notFound();

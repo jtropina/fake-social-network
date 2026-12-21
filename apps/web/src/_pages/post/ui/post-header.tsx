@@ -1,16 +1,15 @@
 import type { Post } from "@/entities/post";
 import { type PublicUser, UserBadge } from "@/entities/user";
 
+type PostHeaderProps = {
+  title: Post["title"];
+  author: PublicUser;
+};
+
 /**
  * Author and title above the post tabs
  */
-export function PostHeader({
-  title,
-  author,
-}: {
-  title: Post["title"];
-  author: PublicUser;
-}) {
+export function PostHeader({ title, author }: PostHeaderProps) {
   return (
     <header>
       <UserBadge

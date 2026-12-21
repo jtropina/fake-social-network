@@ -15,8 +15,10 @@ declare module "react-aria-components" {
   }
 }
 
+type RouterProviderProps = { children: ReactNode };
+
 /** React Aria links and tabs navigate with the Next.js router */
-export function RouterProvider({ children }: { children: ReactNode }) {
+export function RouterProvider({ children }: RouterProviderProps) {
   const router = useRouter();
   const navigate = useCallback(
     (href: string, routerOptions: RouterConfig["routerOptions"] | undefined) =>

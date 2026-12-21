@@ -42,6 +42,11 @@ const updateShownError: InputEventHandler<HTMLElement> = (event) => {
 const CONTROL_CLASS_NAME =
   "w-full bg-transparent outline-none placeholder:text-text-secondary";
 
+type TextFieldProps = Omit<AriaTextFieldProps, "children"> & {
+  placeholder?: string;
+  isMultiline?: boolean;
+} & (TextFieldLabelProps | TextFieldUnlabeledProps);
+
 /**
  * Label and text inside one border, the validation error below
  * @param isMultiline - text area that grows with its content
@@ -51,10 +56,7 @@ export function TextField({
   placeholder,
   isMultiline = false,
   ...props
-}: Omit<AriaTextFieldProps, "children"> & {
-  placeholder?: string;
-  isMultiline?: boolean;
-} & (TextFieldLabelProps | TextFieldUnlabeledProps)) {
+}: TextFieldProps) {
   // Input doesn't accept an undefined placeholder
   const placeholderProps = placeholder === undefined ? {} : { placeholder };
 

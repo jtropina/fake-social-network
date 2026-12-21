@@ -11,13 +11,15 @@ import {
 } from "react";
 import { Button } from "@/shared/ui/button";
 
+type RetryButtonProps = { children: ReactNode };
+
 /**
  * Loads the data of the current route again
  * - Pending until the new content is ready, the rest of the page keeps its state.
  * - After a successful retry the button disappears: focus moves
  *   to the closest parent with `tabIndex={-1}`.
  */
-export function RetryButton({ children }: { children: ReactNode }) {
+export function RetryButton({ children }: RetryButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);

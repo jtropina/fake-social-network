@@ -6,12 +6,14 @@ import { useCallback } from "react";
 import { postQueries } from "@/entities/post";
 import { PostFeed } from "@/widgets/post-feed";
 
+type HomeFeedProps = { excludeAuthorId: number };
+
 /**
  * Posts from the query cache: the server puts the first page there,
  * "Show More" loads the next ones through the route handler
  * @param excludeAuthorId - the same as on the server (the same query key)
  */
-export function HomeFeed({ excludeAuthorId }: { excludeAuthorId: number }) {
+export function HomeFeed({ excludeAuthorId }: HomeFeedProps) {
   const t = useTranslations("Home");
   const {
     data,

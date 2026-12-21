@@ -23,6 +23,12 @@ const TAB_ROUTER_OPTIONS = { scroll: false } as const;
 
 type PostTabId = "post" | "comments";
 
+type PostTabsProps = Omit<AriaTabsProps, "children"> & {
+  postPanel: ReactNode;
+  commentsPanel: ReactNode;
+  commentCount?: number;
+};
+
 /**
  * Post and Comments tabs, each with its own URL (the URL selects the tab)
  * @param postPanel - content of the Post tab
@@ -34,11 +40,7 @@ export function PostTabs({
   commentsPanel,
   commentCount,
   ...props
-}: Omit<AriaTabsProps, "children"> & {
-  postPanel: ReactNode;
-  commentsPanel: ReactNode;
-  commentCount?: number;
-}) {
+}: PostTabsProps) {
   const t = useTranslations("Post");
   const { id } = useParams<{ id: string }>();
   const postId = Number(id);

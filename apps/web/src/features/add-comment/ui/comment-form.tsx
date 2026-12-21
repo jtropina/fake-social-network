@@ -54,6 +54,14 @@ function getFieldText(formData: FormData, field: keyof CommentFormValues) {
   return typeof value === "string" ? value : "";
 }
 
+type CommentFormProps = Omit<
+  AriaFormProps,
+  "onSubmit" | "action" | "children"
+> & {
+  onSubmit: (values: CommentFormValues) => Promise<boolean>;
+  isGuest?: boolean;
+};
+
 /**
  * Comment title and text, the submit button
  * - Each field shows its error after a change or a submit attempt
@@ -68,10 +76,7 @@ export function CommentForm({
   onSubmit,
   isGuest = false,
   ...props
-}: Omit<AriaFormProps, "onSubmit" | "action" | "children"> & {
-  onSubmit: (values: CommentFormValues) => Promise<boolean>;
-  isGuest?: boolean;
-}) {
+}: CommentFormProps) {
   const t = useTranslations("CommentForm");
   const noteId = useId();
 

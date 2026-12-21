@@ -7,7 +7,9 @@ import { Button, ButtonLink } from "@/shared/ui/button";
 import { ErrorPage } from "@/shared/ui/error-page";
 import { PageContainer } from "@/shared/ui/page-container";
 
-export function ServerErrorPage({ retry }: Pick<ErrorInfo, "retry">) {
+type ServerErrorPageProps = Pick<ErrorInfo, "retry">;
+
+export function ServerErrorPage({ retry }: ServerErrorPageProps) {
   const t = useTranslations("Error");
 
   return (
