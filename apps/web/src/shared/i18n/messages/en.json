@@ -63,14 +63,20 @@
     "namePlaceholder": "What’s your comment about?",
     "bodyLabel": "Comment",
     "bodyPlaceholder": "Write a comment…",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
     "submit": "Post comment",
     "submitting": "Posting…",
     "sendFailed": "Not sent. Try again.",
+    "sendFailedHint": "To see a sending error, add the word “{word}” to the title.",
     "postNotLoaded": "Post didn’t load.",
     "emailWillBeShown": "Your email will be shown.",
     "errors": {
       "nameRequired": "Add a title.",
       "bodyRequired": "Write your comment.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter an email like name@example.com.",
+      "emailRegistered": "This email belongs to a registered user. Enter a different one.",
       "tooShort": "Enter at least {min, number} characters.",
       "linkNotAllowed": "Remove the link: links aren’t allowed."
     }

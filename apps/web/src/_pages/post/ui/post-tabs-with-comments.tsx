@@ -9,7 +9,9 @@ type PostTabsWithCommentsProps = Pick<
   ComponentProps<typeof PostTabs>,
   "postPanel" | "commentCountBadge"
 > &
-  Pick<ComponentProps<typeof CommentForm>, "isPostLoadedPromise"> & {
+  Required<
+    Pick<ComponentProps<typeof CommentForm>, "isPostLoadedPromise" | "isGuest">
+  > & {
     commentList: ReactNode;
   };
 
@@ -17,10 +19,12 @@ type PostTabsWithCommentsProps = Pick<
  * Post tabs with the comment form above the list
  * @param commentList - content of the Comments tab under the form
  * @param isPostLoadedPromise - the form sends comments only to a loaded post
+ * @param isGuest - the form asks a guest for their email
  */
 export function PostTabsWithComments({
   commentList,
   isPostLoadedPromise,
+  isGuest,
   ...props
 }: PostTabsWithCommentsProps) {
   const { postComment } = useJustPostedComments();
@@ -33,6 +37,7 @@ export function PostTabsWithComments({
           <CommentForm
             onSubmit={postComment}
             isPostLoadedPromise={isPostLoadedPromise}
+            isGuest={isGuest}
           />
           <div className="mt-form">{commentList}</div>
         </>

@@ -1,143 +1,294 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { currentUser } from "@/entities/user";
 import {
-  MOCK_SEND_COMMENT_DELAY_MS,
-  MOCK_SEND_COMMENT_FAILURE_WORD,
-} from "../config/send-comment";
-import {
-  type SendCommentInput,
-  type SendCommentResult,
-  sendComment,
-} from "./send-comment";
+  buildPostResponse,
+  buildUserResponse,
+} from "@/shared/api/index.testing";
+import { respondToFetch } from "@/shared/lib/test";
+
+import { SEND_FAILURE_WORD } from "../config/comment-form";
+import { sendComment } from "./send-comment";
+
+const { hasSession } = vi.hoisted(() => ({
+  hasSession: vi.fn<() => Promise<boolean>>(),
+}));
+
+vi.mock("@/entities/user/index.server", () => ({ hasSession }));
 
 const INPUT = {
-  postId: 1,
+  postId: 7,
   title: "Nice post",
   body: "Thanks for sharing.",
-  email: "Sincere@april.biz",
-} as const satisfies SendCommentInput;
+} as const satisfies Parameters<typeof sendComment>[0];
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+const POST_URL = `https://jsonplaceholder.typicode.com/posts/${INPUT.postId}`;
 
-// No request: the test setup's fetch guard fails any test that sends one
-afterEach(() => {
-  vi.useRealTimers();
-});
+const GUEST_INPUT = { ...INPUT, email: "Guest@example.com" } as const;
 
-/** Sends the input and lets the whole delay pass */
-async function sendAndWait(input: SendCommentInput) {
-  const pending = sendComment(input);
-  await vi.advanceTimersByTimeAsync(MOCK_SEND_COMMENT_DELAY_MS);
-  return pending;
+// The API gives this id to every new comment
+const API_COMMENT_ID = 501;
+
+function respondToPostRequest(createResponse: () => Response) {
+  respondToFetch((request) =>
+    request.method === "GET" && request.url === `${POST_URL}?_expand=user`
+      ? createResponse()
+      : undefined,
+  );
 }
 
-describe("sendComment", () => {
-  it("answers only after the delay", async () => {
-    const onSettled = vi.fn<(result: SendCommentResult) => void>();
-    void sendComment(INPUT).then(onSettled);
+function respondWithPost() {
+  respondToPostRequest(() =>
+    Response.json({
+      ...buildPostResponse({ id: INPUT.postId }),
+      user: buildUserResponse(),
+    }),
+  );
+}
 
-    await vi.advanceTimersByTimeAsync(MOCK_SEND_COMMENT_DELAY_MS - 1);
-    expect(onSettled).not.toHaveBeenCalled();
+/** Answers the check of a guest's email: the users who have it. */
+function respondWithEmailOwners(owners: { email: string }[]) {
+  respondToFetch((request) =>
+    new URL(request.url).pathname === "/users"
+      ? Response.json(owners, {
+          headers: { "X-Total-Count": String(owners.length) },
+        })
+      : undefined,
+  );
+}
 
-    await vi.advanceTimersByTimeAsync(1);
-    expect(onSettled).toHaveBeenCalledOnce();
+/** Answers like the API: echoes the sent fields. Returns the sent bodies. */
+function respondToCommentRequest(): unknown[] {
+  const sentBodies: unknown[] = [];
+  respondToFetch(async (request) => {
+    if (request.method !== "POST" || request.url !== `${POST_URL}/comments`) {
+      return undefined;
+    }
+    const body: object = await request.json();
+    sentBodies.push(body);
+    return Response.json(
+      { ...body, postId: String(INPUT.postId), id: API_COMMENT_ID },
+      { status: 201 },
+    );
   });
+  return sentBodies;
+}
 
-  it("returns the new comment with the sent title and text", async () => {
-    const result = await sendAndWait(INPUT);
+beforeEach(() => {
+  hasSession.mockResolvedValue(true);
+});
 
-    expect(result).toEqual({
+afterEach(() => {
+  hasSession.mockReset();
+});
+
+describe("sendComment", () => {
+  it("sends the comment with the email from the profile", async () => {
+    respondWithPost();
+    const sentBodies = respondToCommentRequest();
+
+    const result = await sendComment(INPUT);
+
+    expect(sentBodies).toEqual([
+      { name: INPUT.title, body: INPUT.body, email: currentUser.email },
+    ]);
+    // Strict: the id of the API isn't unique, so it isn't returned
+    expect(result).toStrictEqual({
       ok: true,
-      comment: {
-        postId: INPUT.postId,
-        id: expect.any(Number),
-        title: INPUT.title,
-        email: INPUT.email,
-        body: INPUT.body,
+      value: {
+        comment: { ...INPUT, email: currentUser.email },
+        isGuest: false,
       },
     });
   });
 
-  it("trims the title and text", async () => {
-    const result = await sendAndWait({
+  it("sends the clean title and text", async () => {
+    respondWithPost();
+    const sentBodies = respondToCommentRequest();
+
+    await sendComment({
       ...INPUT,
       title: `  ${INPUT.title}\n`,
-      body: `\t${INPUT.body}  `,
+      body: `\t${INPUT.body}\u200B  `,
     });
 
-    expect(result).toMatchObject({
-      ok: true,
-      comment: { title: INPUT.title, body: INPUT.body },
-    });
+    expect(sentBodies).toEqual([
+      expect.objectContaining({ name: INPUT.title, body: INPUT.body }),
+    ]);
   });
 
-  it("gives each new comment a new, greater id", async () => {
-    const first = await sendAndWait(INPUT);
-    const second = await sendAndWait(INPUT);
+  it.each([GUEST_INPUT.email, "not an email"])(
+    "ignores the email %j sent by the browser of a logged-in user",
+    async (email) => {
+      respondWithPost();
+      const sentBodies = respondToCommentRequest();
 
-    if (!first.ok || !second.ok) {
-      throw new Error("Expected both comments to be sent");
-    }
-    expect(second.comment.id).toBeGreaterThan(first.comment.id);
+      await sendComment({ ...INPUT, email });
+
+      expect(sentBodies).toEqual([
+        expect.objectContaining({ email: currentUser.email }),
+      ]);
+    },
+  );
+
+  // The fetch guard fails a test that sends a request without a responder
+  it.each([
+    ["a missing input", undefined],
+    ["an input that isn't an object", "text"],
+    ["no post id", { ...INPUT, postId: undefined }],
+    ["a post id of another type", { ...INPUT, postId: "7" }],
+    ["a zero post id", { ...INPUT, postId: 0 }],
+    ["a negative post id", { ...INPUT, postId: -1 }],
+    ["a fractional post id", { ...INPUT, postId: 1.5 }],
+    ["a blank title", { ...INPUT, title: " " }],
+    ["a text with a link", { ...INPUT, body: "https://example.com" }],
+  ])("rejects %s and sends nothing", async (_case, input) => {
+    // @ts-expect-error -- a direct request to the action can hold any data
+    const result = await sendComment(input);
+
+    expect(result).toEqual({ ok: false, error: { code: "invalid_input" } });
+  });
+
+  describe("from a guest", () => {
+    beforeEach(() => {
+      hasSession.mockResolvedValue(false);
+    });
+
+    it("sends the comment with the entered email", async () => {
+      respondWithEmailOwners([]);
+      respondWithPost();
+      const sentBodies = respondToCommentRequest();
+
+      const result = await sendComment(GUEST_INPUT);
+
+      expect(sentBodies).toEqual([
+        { name: INPUT.title, body: INPUT.body, email: GUEST_INPUT.email },
+      ]);
+      expect(result).toStrictEqual({
+        ok: true,
+        value: { comment: GUEST_INPUT, isGuest: true },
+      });
+    });
+
+    it.each([
+      ["a missing", {}],
+      ["an empty", { email: "" }],
+      ["an invalid", { email: "guest@" }],
+      ["too long an", { email: `${"a".repeat(250)}@example.com` }],
+    ])("rejects %s email and sends nothing", async (_case, fields) => {
+      const result = await sendComment({ ...INPUT, ...fields });
+
+      expect(result).toEqual({ ok: false, error: { code: "invalid_input" } });
+    });
+
+    it("rejects the email of a registered user", async () => {
+      const user = buildUserResponse({ id: 2 });
+      respondWithEmailOwners([user]);
+      respondWithPost();
+
+      const result = await sendComment({ ...INPUT, email: user.email });
+
+      // Strict: no data of the user
+      expect(result).toStrictEqual({
+        ok: false,
+        error: {
+          code: "invalid_input",
+          fieldErrors: { email: ["emailRegistered"] },
+        },
+      });
+    });
+
+    it("sends nothing when the email can't be checked", async () => {
+      respondWithPost();
+      respondToFetch((request) =>
+        new URL(request.url).pathname === "/users"
+          ? Response.json({}, { status: 503 })
+          : undefined,
+      );
+
+      const result = await sendComment(GUEST_INPUT);
+
+      expect(result).toEqual({
+        ok: false,
+        error: { code: "external_api_unavailable" },
+      });
+    });
+
+    it("doesn't send a comment to a missing post", async () => {
+      respondWithEmailOwners([]);
+      respondToPostRequest(() => Response.json({}, { status: 404 }));
+
+      const result = await sendComment(GUEST_INPUT);
+
+      expect(result).toEqual({ ok: false, error: { code: "not_found" } });
+    });
   });
 
   it.each([
-    MOCK_SEND_COMMENT_FAILURE_WORD,
-    `Please ${MOCK_SEND_COMMENT_FAILURE_WORD.toUpperCase()} now`,
-    `It will ${MOCK_SEND_COMMENT_FAILURE_WORD}!`,
-  ])("fails when the title is %o", async (title) => {
-    const result = await sendAndWait({ ...INPUT, title });
+    ["missing", 404, "not_found"],
+    ["unavailable", 503, "external_api_unavailable"],
+  ])(
+    "doesn't send a comment to a post that is %s",
+    async (_case, status, code) => {
+      respondToPostRequest(() => Response.json({}, { status }));
 
-    expect(result).toEqual({ ok: false, error: "comment_not_sent" });
+      const result = await sendComment(INPUT);
+
+      expect(result).toEqual({ ok: false, error: { code } });
+    },
+  );
+
+  // The fetch guard fails a test that sends a request without a responder
+  describe.each([
+    ["a guest", false, GUEST_INPUT],
+    ["a logged-in user", true, INPUT],
+  ])("with the failure word in the title from %s", (_case, isUser, input) => {
+    beforeEach(() => {
+      hasSession.mockResolvedValue(isUser);
+    });
+
+    it.each([
+      SEND_FAILURE_WORD,
+      SEND_FAILURE_WORD.toUpperCase(),
+      `Please, ${SEND_FAILURE_WORD}!`,
+      `(${SEND_FAILURE_WORD})-test`,
+    ])("reproduces a sending error for %j, sends nothing", async (title) => {
+      const result = await sendComment({ ...input, title });
+
+      expect(result).toEqual({
+        ok: false,
+        error: { code: "external_api_unavailable" },
+      });
+    });
   });
 
   it.each([
-    `${MOCK_SEND_COMMENT_FAILURE_WORD}ure`,
-    `de${MOCK_SEND_COMMENT_FAILURE_WORD}`,
-  ])("sends a title that only contains the word inside %o", async (title) => {
-    const result = await sendAndWait({ ...INPUT, title });
+    ["title", `${SEND_FAILURE_WORD}ure`],
+    ["title", `de${SEND_FAILURE_WORD}`],
+    ["body", SEND_FAILURE_WORD],
+  ])("sends a comment with the %s %j", async (field, text) => {
+    respondWithPost();
+    const sentBodies = respondToCommentRequest();
 
-    expect(result).toMatchObject({ ok: true });
+    const result = await sendComment({ ...INPUT, [field]: text });
+
+    expect(result.ok).toBe(true);
+    expect(sentBodies).toHaveLength(1);
   });
 
-  it("ignores the failure word in the text", async () => {
-    const result = await sendAndWait({
-      ...INPUT,
-      body: MOCK_SEND_COMMENT_FAILURE_WORD,
+  it("returns the error of a failed send", async () => {
+    respondWithPost();
+    respondToFetch((request) =>
+      request.method === "POST"
+        ? Response.json({}, { status: 503 })
+        : undefined,
+    );
+
+    const result = await sendComment(INPUT);
+
+    expect(result).toEqual({
+      ok: false,
+      error: { code: "external_api_unavailable" },
     });
-
-    expect(result).toMatchObject({ ok: true });
-  });
-
-  it("rejects with the abort reason and stops the timer", async () => {
-    const controller = new AbortController();
-    const reason = new DOMException("Left the page", "AbortError");
-    const pending = sendComment(INPUT, { signal: controller.signal });
-
-    controller.abort(reason);
-
-    await expect(pending).rejects.toBe(reason);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("rejects at once when the signal is already aborted", async () => {
-    const reason = new DOMException("Left the page", "AbortError");
-
-    await expect(
-      sendComment(INPUT, { signal: AbortSignal.abort(reason) }),
-    ).rejects.toBe(reason);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("ignores an abort after the answer", async () => {
-    const controller = new AbortController();
-    const pending = sendComment(INPUT, { signal: controller.signal });
-    await vi.advanceTimersByTimeAsync(MOCK_SEND_COMMENT_DELAY_MS);
-
-    controller.abort();
-
-    await expect(pending).resolves.toMatchObject({ ok: true });
   });
 });
