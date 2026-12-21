@@ -94,18 +94,30 @@ jobs:
       - name: Start the container
         run: docker run --detach --name web --publish 3000:3000 fake-social-network-web
 
-      # The 404 page needs no external API, so its failures can't fail the job
-      - name: Check that an unknown address answers 404
+      # The pages answer 200 even without the external API,
+      # so its failures can't fail the job
+      - name: Check that the site answers
         run: |
-          for attempt in {1..30}; do
-            status=$(curl --silent --output /dev/null --max-time 5 --write-out '%{http_code}' http://localhost:3000/unknown || true)
-            if [ "$status" = 404 ]; then
-              exit 0
+          site=http://localhost:3000
+          failed=0
+          expect() {
+            status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "$site$2" || true)
+            echo "$2: $status, expected $1"
+            if [ "$status" != "$1" ]; then
+              failed=1
             fi
-            sleep 1
-          done
-          echo "Expected 404, got $status"
-          exit 1
+          }
+
+          # Wait for the server to start
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$site"
+          stylesheet=$(curl --silent "$site" | grep -o '/_next/static/[^"]*\.css' | head -n 1)
+
+          expect 200 /
+          expect 200 /post-1
+          expect 200 /post-1-comments
+          expect 200 "${stylesheet:-/no-stylesheet-on-the-home-page}"
+          expect 404 /unknown
+          exit "$failed"
 
       - name: Show the container's log
         if: ${{ failure() }}
