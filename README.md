@@ -39,6 +39,7 @@ Run from the repository root.
 | `pnpm lint:fsd` | Checks Feature-Sliced Design boundaries with Steiger |
 | `pnpm typecheck` | Checks types |
 | `pnpm test` | Runs unit tests with Vitest |
+| `pnpm test:coverage` | Runs unit tests and checks coverage against the thresholds |
 
 ## Structure
 

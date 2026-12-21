@@ -5,6 +5,21 @@ export default defineConfig({
   test: {
     unstubGlobals: true,
     setupFiles: ["./src/shared/lib/test/setup.ts"],
+    coverage: {
+      // Files without tests count too
+      include: ["src/**/*.{ts,tsx}"],
+      reporter: ["text"],
+      thresholds: {
+        lines: 80,
+        branches: 80,
+        // Domain logic
+        "src/{_pages,widgets,features,entities}/**/{model,lib}/**": {
+          branches: 100,
+        },
+        // Parsing of external responses
+        "src/shared/api/**": { branches: 100 },
+      },
+    },
     projects: [
       {
         extends: true,

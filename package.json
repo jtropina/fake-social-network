@@ -16,7 +16,8 @@
     "typecheck": "pnpm --recursive run typecheck",
     "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity=error",
     "lint:fsd": "pnpm --recursive run lint:fsd",
-    "test": "pnpm --recursive run test"
+    "test": "pnpm --recursive run test",
+    "test:coverage": "pnpm --recursive run test:coverage"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
