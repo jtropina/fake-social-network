@@ -17,7 +17,11 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
 
 jobs:
-  # One job per check: a pull request shows which one failed
+  # The chain: static checks -> tests -> the image.
+  # A later stage starts only when the earlier one passed:
+  # there is no point testing code that doesn't pass lint.
+  # Jobs of one stage run in parallel.
+
   format:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -61,6 +65,7 @@ jobs:
       - run: pnpm lint:fsd
 
   test:
+    needs: [format, typecheck, lint, fsd]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -72,6 +77,7 @@ jobs:
 
   # Low coverage only warns, it never fails the job
   coverage:
+    needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -81,36 +87,28 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test:coverage || echo "::warning title=Coverage::Coverage is below the thresholds, see the log of this job"
 
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm build
-      - name: Check that the browser gets no source maps
-        working-directory: apps/web/.next/standalone/apps/web
-        run: |
-          found=$(find .next/static public -name '*.map'; grep -rl sourceMappingURL .next/static public || true)
-          if [ -n "$found" ]; then
-            echo "Source maps in the public files:"
-            echo "$found"
-            exit 1
-          fi
-
-  # The container must start and answer: a build alone doesn't show it
   image:
+    needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
+      # The production build happens inside the image
       - name: Build the image
         run: docker build --file apps/web/Dockerfile --tag fake-social-network-web .
+
+      # Checked in the image itself: it is what users get
+      - name: Check that the browser gets no source maps
+        run: |
+          found=$(docker run --rm --entrypoint sh fake-social-network-web -c \
+            "cd apps/web && find .next/static public -name '*.map'; grep -rl sourceMappingURL .next/static public || true")
+          if [ -n "$found" ]; then
+            echo "Source maps in the public files:"
+            echo "$found"
+            exit 1
+          fi
 
       - name: Start the container
         run: docker run --detach --name web --publish 3000:3000 fake-social-network-web
