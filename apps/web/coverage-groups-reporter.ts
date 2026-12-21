@@ -33,25 +33,57 @@ const getPercent = (
   return `${percent.toFixed(1)}% (${covered}/${total})`;
 };
 
+const HEADER = ["Test coverage", "Lines", "Branches"];
+
+// Columns padded with spaces: a log shows Markdown as plain text.
+// Names go to the left, numbers to the right.
+const toTextTable = (rows: string[][]) => {
+  const widths = HEADER.map((_, column) =>
+    Math.max(...rows.map((row) => row[column]?.length ?? 0)),
+  );
+  return rows
+    .map((row) =>
+      row.map((cell, column) =>
+        column === 0
+          ? cell.padEnd(widths[column] ?? 0)
+          : cell.padStart(widths[column] ?? 0),
+      ),
+    )
+    .map((cells) => cells.join("   ").trimEnd())
+    .join("\n");
+};
+
+const toMarkdownTable = (rows: string[][]) =>
+  rows
+    .toSpliced(
+      1,
+      0,
+      HEADER.map(() => "---"),
+    )
+    .map((row) => `| ${row.join(" | ")} |`)
+    .join("\n");
+
 // Prints coverage by groups of files. On GitHub the same table
-// goes to the page of the run.
+// goes to the page of the run, as Markdown.
 export const coverageGroupsReporter: Reporter = {
   onCoverage(coverage) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Vitest passes its CoverageMap typed as unknown
     const coverageMap = coverage as CoverageMap;
     const rows = Object.entries(GROUPS).map(([name, isInGroup]) => {
       const files = coverageMap.files().filter((file) => isInGroup(file));
-      return `| ${name} | ${getPercent(coverageMap, files, "lines")} | ${getPercent(coverageMap, files, "branches")} |`;
+      return [
+        name,
+        getPercent(coverageMap, files, "lines"),
+        getPercent(coverageMap, files, "branches"),
+      ];
     });
-    const table = [
-      "| Test coverage | Lines | Branches |",
-      "| --- | --- | --- |",
-      ...rows,
-    ].join("\n");
 
-    console.log(`\n${table}\n`);
+    console.log(`\n${toTextTable([HEADER, ...rows])}\n`);
     if (process.env.GITHUB_STEP_SUMMARY) {
-      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);
+      appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `${toMarkdownTable([HEADER, ...rows])}\n`,
+      );
     }
   },
 };
