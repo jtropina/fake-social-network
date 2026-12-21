@@ -77,13 +77,20 @@ describe("fetchOnServer", () => {
   });
 
   it.each([400, 401, 403, 422, 428, 499])(
-    "throws for status %i (the request is wrong)",
+    "returns an error and logs status %i (the request is wrong)",
     async (status) => {
+      const logError = vi.spyOn(console, "error").mockReturnValue();
       respondToFetch(() => Response.json({}, { status }));
 
-      await expect(
-        fetchOnServer(URL_OF_RECORD, recordSchema, READ),
-      ).rejects.toThrow(`status ${status}`);
+      const result = await fetchOnServer(URL_OF_RECORD, recordSchema, READ);
+
+      expect(result).toEqual({
+        ok: false,
+        error: { code: "external_api_rejected_request" },
+      });
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(`status ${status}`),
+      );
     },
   );
 
