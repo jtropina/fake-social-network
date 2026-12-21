@@ -1,10 +1,13 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+import { coverageGroupsReporter } from "./coverage-groups-reporter";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     unstubGlobals: true,
     setupFiles: ["./src/shared/lib/test/setup.ts"],
+    reporters: [...configDefaults.reporters, coverageGroupsReporter],
     coverage: {
       // Files without tests count too
       include: ["src/**/*.{ts,tsx}"],
