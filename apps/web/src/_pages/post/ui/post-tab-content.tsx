@@ -4,7 +4,7 @@ import { getPost } from "../api/get-post";
 import { parsePostId } from "../model/parse-post-id";
 
 type PostTabContentProps = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ postId: string }>;
 };
 
 /**
@@ -12,7 +12,7 @@ type PostTabContentProps = {
  * - The layout doesn't render it, so the Comments tab's URL doesn't send it.
  */
 export async function PostTabContent({ params }: PostTabContentProps) {
-  const postId = parsePostId((await params).id);
+  const postId = parsePostId((await params).postId);
 
   if (!postId.ok) notFound();
 

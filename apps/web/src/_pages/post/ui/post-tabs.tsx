@@ -41,8 +41,8 @@ export function PostTabs({
   ...props
 }: PostTabsProps) {
   const t = useTranslations("Post");
-  const { id } = useParams<{ id: string }>();
-  const postId = Number(id);
+  const params = useParams<{ postId: string }>();
+  const postId = Number(params.postId);
   const selectedKey: PostTabId =
     useSelectedLayoutSegment() === "comments" ? "comments" : "post";
 

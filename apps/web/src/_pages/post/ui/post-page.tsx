@@ -42,7 +42,7 @@ function CommentListSkeleton() {
 
 type PostPageProps = {
   children: ReactNode;
-  params: Promise<{ id: string }>;
+  params: Promise<{ postId: string }>;
 };
 
 /**
@@ -54,7 +54,7 @@ type PostPageProps = {
  * @param params - the route parameters with the post id
  */
 export async function PostPage({ children, params }: PostPageProps) {
-  const postId = parsePostId((await params).id);
+  const postId = parsePostId((await params).postId);
 
   if (!postId.ok) notFound();
 
