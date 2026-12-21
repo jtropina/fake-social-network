@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run for its previous commit
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  # One job per check: a pull request shows which one failed
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The linter needs the types of the messages
+      - run: pnpm --filter web exec next typegen
+      - run: pnpm lint
+
+  fsd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm lint:fsd
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  # Low coverage only warns, it never fails the job
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:coverage || echo "::warning title=Coverage::Coverage is below the thresholds, see the log of this job"
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - name: Check that the browser gets no source maps
+        working-directory: apps/web/.next/standalone/apps/web
+        run: |
+          found=$(find .next/static public -name '*.map'; grep -rl sourceMappingURL .next/static public || true)
+          if [ -n "$found" ]; then
+            echo "Source maps in the public files:"
+            echo "$found"
+            exit 1
+          fi
+
+  # The container must start and answer: a build alone doesn't show it
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --file apps/web/Dockerfile --tag fake-social-network-web .
+
+      - name: Start the container
+        run: docker run --detach --name web --publish 3000:3000 fake-social-network-web
+
+      # The pages answer 200 even without the external API,
+      # so its failures can't fail the job
+      - name: Check that the site answers
+        run: |
+          site=http://localhost:3000
+          failed=0
+          expect() {
+            status=$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "$site$2" || true)
+            echo "$2: $status, expected $1"
+            if [ "$status" != "$1" ]; then
+              failed=1
+            fi
+          }
+
+          # Wait for the server to start
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$site"
+          stylesheet=$(curl --silent "$site" | grep -o '/_next/static/[^"]*\.css' | head -n 1)
+
+          expect 200 /
+          expect 200 /post-1
+          expect 200 /post-1-comments
+          expect 200 "${stylesheet:-/no-stylesheet-on-the-home-page}"
+          expect 404 /unknown
+          exit "$failed"
+
+      - name: Show the container's log
+        if: ${{ failure() }}
+        run: docker logs web
