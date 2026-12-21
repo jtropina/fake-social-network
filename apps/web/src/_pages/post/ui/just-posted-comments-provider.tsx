@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   type ComponentProps,
   createContext,
@@ -7,6 +8,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { Post } from "@/entities/post";
@@ -30,6 +32,9 @@ const CURRENT_USER_AUTHOR = {
   email: currentUser.email,
 } as const satisfies CommentEntry["author"];
 
+/** The API's comments have ids 1-500 */
+const FIRST_JUST_POSTED_COMMENT_ID = 501;
+
 const JustPostedCommentsContext = createContext<JustPostedComments | null>(
   null,
 );
@@ -43,6 +48,7 @@ type JustPostedCommentsProviderProps = {
  * Sends comments and keeps those posted since the page was opened, oldest first
  * - They live apart from the loaded ones: a failed or repeated request
  *   doesn't lose them.
+ * - Each gets its own id here: the API gives every new comment the same one.
  * @param postId - post to comment on
  */
 export function JustPostedCommentsProvider({
@@ -53,24 +59,44 @@ export function JustPostedCommentsProvider({
     readonly CommentEntry[]
   >([]);
 
+  const router = useRouter();
+  const nextCommentIdRef = useRef(FIRST_JUST_POSTED_COMMENT_ID);
+
   const postComment = useCallback<JustPostedComments["postComment"]>(
     async (values) => {
-      const result = await sendComment({
-        ...values,
-        postId,
-        email: currentUser.email,
-      });
+      try {
+        const result = await sendComment({ ...values, postId });
 
-      if (result.ok) {
+        if (!result.ok) {
+          const { code, fieldErrors } = result.error;
+          // The form checks its values, so only a guest's email can be missing:
+          // the visitor logged out in another tab
+          if (code === "invalid_input" && fieldErrors === undefined) {
+            router.refresh();
+          }
+          return fieldErrors?.email[0] ?? false;
+        }
+
+        const { isGuest } = result.value;
+        const comment = {
+          ...result.value.comment,
+          id: nextCommentIdRef.current++,
+        };
+        const author = isGuest
+          ? ({ type: "guest", email: comment.email } as const)
+          : CURRENT_USER_AUTHOR;
         setJustPostedComments((previousComments) => [
           ...previousComments,
-          { comment: result.comment, author: CURRENT_USER_AUTHOR },
+          { comment, author },
         ]);
-      }
 
-      return result.ok;
+        return true;
+      } catch {
+        // No answer from the server (a lost connection): the form shows its error
+        return false;
+      }
     },
-    [postId],
+    [postId, router],
   );
 
   const value = useMemo(

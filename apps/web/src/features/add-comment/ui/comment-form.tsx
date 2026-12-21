@@ -19,13 +19,16 @@ import { ErrorMessage } from "@/shared/ui/error-message";
 import { TextField } from "@/shared/ui/text-field";
 import { COMMENT_TEXT_MIN_LENGTH } from "../config/comment-form";
 import {
+  type CommentFormErrorKey,
   type CommentFormValues,
   getCommentFieldError,
   parseCommentForm,
 } from "../model/comment-form-schema";
 
+type RegisteredEmailErrorKey = Extract<CommentFormErrorKey, "emailRegistered">;
+
 type CommentFormState = {
-  errorKey: "sendFailed" | "postNotLoaded" | null;
+  errorKey: "sendFailed" | "postNotLoaded" | RegisteredEmailErrorKey | null;
   failedPostPromise?: Promise<boolean>;
   draft: CommentFormValues;
 };
@@ -40,7 +43,7 @@ const INITIAL_STATE = {
   draft: EMPTY_DRAFT,
 } as const satisfies CommentFormState;
 
-/** Enter in the title field doesn't submit: only the submit button does */
+/** Enter in a one-line field doesn't submit: only the submit button does */
 function preventEnterSubmit(
   event: Pick<KeyboardEvent, "key" | "nativeEvent" | "preventDefault">,
 ) {
@@ -59,23 +62,27 @@ type CommentFormProps = Omit<
   AriaFormProps,
   "onSubmit" | "action" | "children"
 > & {
-  onSubmit: (values: CommentFormValues) => Promise<boolean>;
+  onSubmit: (
+    values: CommentFormValues,
+  ) => Promise<boolean | RegisteredEmailErrorKey>;
   isPostLoadedPromise: Promise<boolean>;
   isGuest?: boolean;
 };
 
 /**
- * Comment title and text, the submit button
+ * Comment title and text, the email of a guest, the submit button
  * - Each field shows its error after a change or a submit attempt.
  * - While sending, the fields are read-only and the button shows progress.
  * - A comment sent before the post is loaded waits for it.
  * - A failed send keeps the text and shows an error,
  *   and so does a post that didn't load: nothing is sent.
+ * - A sent comment clears the title and text, the email stays.
  * @param onSubmit - send the clean values;
- * resolves `true` when the comment is posted
+ * resolves `true` when the comment is posted,
+ * `emailRegistered` when a guest entered the email of a registered user
  * @param isPostLoadedPromise - `false` when the request of the post failed
- * @param isGuest - the author isn't signed in: a note says their email will be shown
- * (a registered user's comment shows no email)
+ * @param isGuest - the author isn't logged in: the form asks for their email
+ * and a note says that it will be shown
  */
 export function CommentForm({
   onSubmit,
@@ -96,7 +103,11 @@ export function CommentForm({
           : t(`errors.${errorKey}`, { min: COMMENT_TEXT_MIN_LENGTH });
       };
 
-    return { title: createValidate("title"), body: createValidate("body") };
+    return {
+      title: createValidate("title"),
+      body: createValidate("body"),
+      email: createValidate("email"),
+    };
   }, [t]);
 
   // Form action (React 19): React passes the form data, no submit event
@@ -108,6 +119,7 @@ export function CommentForm({
       const draft = {
         title: getFieldText(formData, "title"),
         body: getFieldText(formData, "body"),
+        ...(isGuest && { email: getFieldText(formData, "email") }),
       };
       const result = parseCommentForm(draft);
 
@@ -124,10 +136,12 @@ export function CommentForm({
         };
       }
 
-      const isPosted = await onSubmit(result.values);
-      return isPosted ? INITIAL_STATE : { errorKey: "sendFailed", draft };
+      const sendResult = await onSubmit(result.values);
+      return sendResult === true
+        ? { errorKey: null, draft: { ...draft, ...EMPTY_DRAFT } }
+        : { errorKey: sendResult || "sendFailed", draft };
     },
-    [onSubmit, isPostLoadedPromise],
+    [onSubmit, isPostLoadedPromise, isGuest],
   );
 
   const [state, formAction, isPending] = useActionState(submit, INITIAL_STATE);
@@ -138,10 +152,24 @@ export function CommentForm({
     state.failedPostPromise !== isPostLoadedPromise;
   const errorKey = isPostRequestedAgain ? null : state.errorKey;
 
+  // The Email field shows this error until the email changes
+  const serverFieldErrors = useMemo(
+    () =>
+      errorKey === "emailRegistered"
+        ? { email: [t("errors.emailRegistered")] }
+        : {},
+    [errorKey, t],
+  );
+
   // React resets the form after every action: a field resets to its
   // defaultValue, so the draft keeps the text after a failed send
   return (
-    <AriaForm aria-label={t("formLabel")} {...props} action={formAction}>
+    <AriaForm
+      aria-label={t("formLabel")}
+      {...props}
+      action={formAction}
+      validationErrors={serverFieldErrors}
+    >
       <TextField
         name="title"
         label={t("nameLabel")}
@@ -155,7 +183,6 @@ export function CommentForm({
       <TextField
         name="body"
         aria-label={t("bodyLabel")}
-        {...(isGuest && { "aria-describedby": noteId })}
         placeholder={t("bodyPlaceholder")}
         isMultiline
         defaultValue={state.draft.body}
@@ -164,6 +191,22 @@ export function CommentForm({
         validate={fieldValidators.body}
         className="mt-form-field"
       />
+      {isGuest && (
+        <TextField
+          name="email"
+          type="email"
+          autoComplete="email"
+          label={t("emailLabel")}
+          aria-describedby={noteId}
+          placeholder={t("emailPlaceholder")}
+          defaultValue={state.draft.email ?? ""}
+          isReadOnly={isPending}
+          isRequired
+          validate={fieldValidators.email}
+          onKeyDown={preventEnterSubmit}
+          className="mt-form-field"
+        />
+      )}
       <div className="mt-form-field flex flex-wrap items-center justify-between gap-x-16 gap-y-12">
         {isGuest && (
           <p
@@ -174,7 +217,7 @@ export function CommentForm({
           </p>
         )}
         {/* Beside the button, not under it: the list below doesn't move */}
-        {errorKey !== null && !isPending && (
+        {errorKey !== null && errorKey !== "emailRegistered" && !isPending && (
           <ErrorMessage className="min-w-0 flex-1">{t(errorKey)}</ErrorMessage>
         )}
         <Button

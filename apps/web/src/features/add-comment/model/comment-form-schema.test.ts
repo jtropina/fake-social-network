@@ -36,11 +36,21 @@ const VALID_VALUES = {
   body: "Thanks for sharing.",
 } satisfies CommentFormValues;
 
+const EMAIL = "Name.Surname@example.com";
+
+const INVALID_EMAILS = [
+  "name",
+  "name@",
+  "@example.com",
+  "name@example",
+  "a b@example.com",
+];
+
 const FIELD_CASES = [
   { field: "title", errorKey: "nameRequired" },
   { field: "body", errorKey: "bodyRequired" },
 ] as const satisfies readonly {
-  field: keyof CommentFormValues;
+  field: Exclude<keyof CommentFormValues, "email">;
   errorKey: CommentFormErrorKey;
 }[];
 
@@ -67,7 +77,7 @@ describe("parseCommentForm", () => {
   });
 
   it("drops fields the form doesn't have", () => {
-    expect(parseCommentForm({ ...VALID_VALUES, email: "a@b.c" })).toEqual({
+    expect(parseCommentForm({ ...VALID_VALUES, postId: 1 })).toEqual({
       ok: true,
       values: VALID_VALUES,
     });
@@ -106,6 +116,28 @@ describe("parseCommentForm", () => {
       expect(parseCommentForm({ ...VALID_VALUES, [field]: value })).toEqual({
         ok: false,
         fieldErrors: { [field]: "linkNotAllowed" },
+      });
+    });
+  });
+
+  describe("email", () => {
+    it("is returned trimmed, without hidden characters, in the same case", () => {
+      expect(
+        parseCommentForm({ ...VALID_VALUES, email: ` ${EMAIL}\u200B ` }),
+      ).toEqual({ ok: true, values: { ...VALID_VALUES, email: EMAIL } });
+    });
+
+    it.each(["", "  "])("is required when %j", (email) => {
+      expect(parseCommentForm({ ...VALID_VALUES, email })).toEqual({
+        ok: false,
+        fieldErrors: { email: "emailRequired" },
+      });
+    });
+
+    it.each(INVALID_EMAILS)("is invalid when %j", (email) => {
+      expect(parseCommentForm({ ...VALID_VALUES, email })).toEqual({
+        ok: false,
+        fieldErrors: { email: "emailInvalid" },
       });
     });
   });
@@ -163,9 +195,33 @@ describe("getCommentFieldError", () => {
   });
 });
 
+describe("getCommentFieldError for email", () => {
+  it("allows at most 254 characters", () => {
+    const domain = `@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(60)}.com`;
+    const longestEmail = domain.padStart(254, "a");
+
+    expect(getCommentFieldError("email", longestEmail)).toBeNull();
+    expect(getCommentFieldError("email", `a${longestEmail}`)).toBe(
+      "emailInvalid",
+    );
+  });
+
+  it("returns null when valid", () => {
+    expect(getCommentFieldError("email", ` ${EMAIL} `)).toBeNull();
+  });
+
+  it.each(["", "  "])("returns emailRequired when %j", (value) => {
+    expect(getCommentFieldError("email", value)).toBe("emailRequired");
+  });
+
+  it.each(INVALID_EMAILS)("returns emailInvalid when %j", (value) => {
+    expect(getCommentFieldError("email", value)).toBe("emailInvalid");
+  });
+});
+
 describe("types", () => {
   it("keeps the form fields in sync with Comment", () => {
-    expectTypeOf<CommentFormValues>().toEqualTypeOf<
+    expectTypeOf<Required<CommentFormValues>>().toEqualTypeOf<
       Pick<Comment, keyof CommentFormValues>
     >();
   });

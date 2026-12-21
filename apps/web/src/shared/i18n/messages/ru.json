@@ -63,6 +63,8 @@
     "namePlaceholder": "О чём ваш комментарий?",
     "bodyLabel": "Комментарий",
     "bodyPlaceholder": "Напишите комментарий…",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
     "submit": "Отправить",
     "submitting": "Отправка…",
     "sendFailed": "Ошибка отправки.",
@@ -71,6 +73,9 @@
     "errors": {
       "nameRequired": "Добавьте заголовок.",
       "bodyRequired": "Напишите комментарий.",
+      "emailRequired": "Введите email.",
+      "emailInvalid": "Введите email в формате name@example.com.",
+      "emailRegistered": "Этот email принадлежит зарегистрированному пользователю. Введите другой.",
       "tooShort": "Введите не меньше {min, number} символов.",
       "linkNotAllowed": "Уберите ссылку: ссылки добавлять нельзя."
     }

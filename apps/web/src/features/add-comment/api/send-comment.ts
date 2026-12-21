@@ -1,93 +1,81 @@
+"use server";
+
+import { z } from "zod";
+
 import type { Comment } from "@/entities/comment";
-import type { Post } from "@/entities/post";
-import type { User } from "@/entities/user";
+import { currentUser } from "@/entities/user";
+import { hasSession } from "@/entities/user/index.server";
+import {
+  addPostComment,
+  fetchPost,
+  isEmailRegistered,
+} from "@/shared/api/index.server";
+import type { AppError } from "@/shared/lib/errors";
+import { err, ok, type Result } from "@/shared/lib/result";
 
 import {
-  MOCK_SEND_COMMENT_DELAY_MS,
-  MOCK_SEND_COMMENT_FAILURE_WORD,
-} from "../config/send-comment";
+  type CommentFormErrorKey,
+  commentFormSchema,
+} from "../model/comment-form-schema";
+
+const sendCommentSchema = commentFormSchema.extend({
+  postId: z.number().int().positive(),
+});
+
+const guestCommentSchema = sendCommentSchema.required({ email: true });
+
+// The email comes from the profile, an email from the browser is dropped
+const userCommentSchema = sendCommentSchema
+  .omit({ email: true })
+  .transform((comment) => ({ ...comment, email: currentUser.email }));
+
+type SentComment = { comment: Omit<Comment, "id">; isGuest: boolean };
 
 /**
- * New comment as the form sends it
- * @prop postId - post to comment on
- * @prop title - comment title
- * @prop email - author's email from their profile
+ * @prop fieldErrors - only for the email of a registered user
  */
-export type SendCommentInput = Pick<Comment, "title" | "body"> & {
-  postId: Post["id"];
-  email: User["email"];
+type SendCommentError = Pick<AppError, "code"> & {
+  fieldErrors?: {
+    email: [Extract<CommentFormErrorKey, "emailRegistered">];
+  };
 };
 
-export type SendCommentErrorCode = "comment_not_sent";
-
-export type SendCommentResult =
-  { ok: true; comment: Comment } | { ok: false; error: SendCommentErrorCode };
-
 /**
- * First id of a new comment
- * - JSONPlaceholder gives 501 to every new comment: the same id would repeat
- *   as a React key, so each imitated comment gets the next one
+ * Sends a comment of the current user or of a guest to a post.
+ * - Anyone can call a server action with any data, so the input is checked here
+ *   again, and the session decides who the author is.
+ * - A guest can't use the email of a registered user (ignoring case):
+ *   the comment would look like that user's.
+ * - The post is checked first: the API accepts a comment to a missing post.
+ * - The comment has no id: the API gives every new comment the same one.
+ * - Next.js rejects a server action from another site (CSRF protection).
  */
-let nextCommentId = 501;
+export async function sendComment(
+  input: z.input<typeof sendCommentSchema>,
+): Promise<Result<SentComment, SendCommentError>> {
+  const isGuest = !(await hasSession());
+  const parsedInput = isGuest
+    ? guestCommentSchema.safeParse(input)
+    : userCommentSchema.safeParse(input);
+  if (!parsedInput.success) return err({ code: "invalid_input" });
 
-/**
- * Check the title for the failure word: whole word, any case
- * @param title - comment title
- */
-function hasFailureWord(title: string): boolean {
-  return title
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .includes(MOCK_SEND_COMMENT_FAILURE_WORD.toLowerCase());
-}
+  const { postId, title, body, email } = parsedInput.data;
 
-/**
- * Send a new comment (POST-5)
- * - Imitation: no request, the answer comes after a delay. To be replaced by
- *   an adapter for `POST /posts/{id}/comments` with the same signature.
- * - Fails with `comment_not_sent` when the title has the failure word (to
- *   show the error on demand)
- * - The new comment echoes the post, the email, the trimmed title and text
- * - An abort rejects with the signal's reason, like `fetch`
- * @param input - new comment
- * @param options - `signal` to cancel the sending
- */
-export function sendComment(
-  input: SendCommentInput,
-  options: { signal?: AbortSignal } = {},
-): Promise<SendCommentResult> {
-  const { signal } = options;
+  const [emailResult, postResult] = await Promise.all([
+    isGuest ? isEmailRegistered(email) : ok(false),
+    fetchPost(postId),
+  ]);
+  if (!emailResult.ok) return emailResult;
+  if (emailResult.value) {
+    return err({
+      code: "invalid_input",
+      fieldErrors: { email: ["emailRegistered"] },
+    });
+  }
+  if (!postResult.ok) return postResult;
 
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(signal.reason);
-      return;
-    }
-
-    const abort = () => {
-      clearTimeout(timer);
-      reject(signal?.reason);
-    };
-
-    const timer = setTimeout(() => {
-      signal?.removeEventListener("abort", abort);
-      const title = input.title.trim();
-      resolve(
-        hasFailureWord(title)
-          ? { ok: false, error: "comment_not_sent" }
-          : {
-              ok: true,
-              comment: {
-                postId: input.postId,
-                id: nextCommentId++,
-                title,
-                email: input.email,
-                body: input.body.trim(),
-              },
-            },
-      );
-    }, MOCK_SEND_COMMENT_DELAY_MS);
-
-    signal?.addEventListener("abort", abort, { once: true });
-  });
+  const commentResult = await addPostComment(postId, { title, body, email });
+  return commentResult.ok
+    ? ok({ comment: commentResult.value, isGuest })
+    : commentResult;
 }

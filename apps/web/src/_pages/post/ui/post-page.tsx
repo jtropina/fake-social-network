@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
+import { hasSession } from "@/entities/user/index.server";
 import { fetchPostComments } from "@/shared/api/index.server";
 import { PageContainer } from "@/shared/ui/page-container";
 import { getPost } from "../api/get-post";
@@ -66,6 +67,8 @@ export async function PostPage({ children, params }: PostPageProps) {
   );
   // Only a flag: a promise with the post would send its text to the browser
   const isPostLoadedPromise = getPost(postId.value).then(({ ok }) => ok);
+  // Only reads the request's cookie: the sections don't wait for it
+  const isGuest = !(await hasSession());
   const loadedCountPromise = statePromise.then((state) =>
     state.type === "ready" ? state.comments?.length : undefined,
   );
@@ -86,6 +89,7 @@ export async function PostPage({ children, params }: PostPageProps) {
           <PostTabsWithComments
             postPanel={children}
             isPostLoadedPromise={isPostLoadedPromise}
+            isGuest={isGuest}
             commentList={
               // Focused from code, like the header above
               <div
