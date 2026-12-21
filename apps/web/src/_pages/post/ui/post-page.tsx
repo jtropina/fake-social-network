@@ -1,13 +1,30 @@
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
-import { fetchPost, fetchPostComments } from "@/shared/api/index.server";
+import { fetchPostComments } from "@/shared/api/index.server";
 import { PageContainer } from "@/shared/ui/page-container";
+import { getPost } from "../api/get-post";
 import { parsePostId } from "../model/parse-post-id";
+import { getPostPageState } from "../model/post-page-state";
 import { CommentCountBadge } from "./comment-count-badge";
 import { CommentListServer } from "./comment-list-server";
 import { JustPostedCommentsProvider } from "./just-posted-comments-provider";
 import { PostHeader } from "./post-header";
 import { PostTabsWithComments } from "./post-tabs-with-comments";
+
+/** As high as the author and one line of the title */
+function PostHeaderSkeleton() {
+  return (
+    <div aria-hidden="true" className="motion-safe:animate-pulse">
+      <div className="flex items-center gap-12">
+        <span className="size-avatar-large rounded-full bg-background-hover" />
+        <span className="h-24 w-1/4 rounded-control bg-background-hover" />
+      </div>
+      <div className="my-heading w-2/3 rounded-control bg-background-hover text-heading-primary">
+        &nbsp;
+      </div>
+    </div>
+  );
+}
 
 /** One empty comment of the same layout as CommentItem: their number is unknown */
 function CommentListSkeleton() {
@@ -30,10 +47,10 @@ type PostPageProps = {
 
 /**
  * Layout of both post URLs: it stays mounted when the tab changes
- * - Requests the post and its comments at the same time, waits only for the post.
+ * - Requests the post and its comments at the same time and waits for neither:
+ *   each section shows its own loading and error.
  * - A missing post or an invalid id shows the not found page.
- * - Another failure of the post request shows the error page.
- * @param children - the route page (renders nothing)
+ * @param children - content of the Post tab, nothing on the comments URL
  * @param params - the route parameters with the post id
  */
 export async function PostPage({ children, params }: PostPageProps) {
@@ -41,36 +58,39 @@ export async function PostPage({ children, params }: PostPageProps) {
 
   if (!postId.ok) notFound();
 
-  const commentsPromise = fetchPostComments(postId.value);
-  const loadedCountPromise = commentsPromise.then((comments) =>
-    comments.ok ? comments.value.length : undefined,
+  const statePromise = Promise.all([
+    getPost(postId.value),
+    fetchPostComments(postId.value),
+  ]).then(([postResponse, commentsResponse]) =>
+    getPostPageState(postResponse, commentsResponse),
   );
-  const result = await fetchPost(postId.value);
-
-  if (!result.ok) {
-    if (result.error.code === "not_found") notFound();
-    throw new Error(`Post not loaded: ${result.error.code}`);
-  }
-
-  const { post, author } = result.value;
+  const loadedCountPromise = statePromise.then((state) =>
+    state.type === "ready" ? state.comments?.length : undefined,
+  );
 
   return (
     <PageContainer>
       <article className="rounded-card border border-border-light bg-background-secondary px-post-inline py-post-block">
-        <PostHeader title={post.title} author={author} />
-        <JustPostedCommentsProvider postId={post.id}>
+        {/* Not in the Tab order: RetryButton focuses it from code when it disappears */}
+        <div
+          tabIndex={-1}
+          className="rounded-card outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <Suspense fallback={<PostHeaderSkeleton />}>
+            <PostHeader postId={postId.value} />
+          </Suspense>
+        </div>
+        <JustPostedCommentsProvider postId={postId.value}>
           <PostTabsWithComments
-            postPanel={
-              <p className="max-w-[62ch] whitespace-pre-line">{post.body}</p>
-            }
+            postPanel={children}
             commentList={
-              // Not in the Tab order: RetryButton focuses it from code when it disappears
+              // Focused from code, like the header above
               <div
                 tabIndex={-1}
                 className="rounded-card outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
               >
                 <Suspense fallback={<CommentListSkeleton />}>
-                  <CommentListServer commentsPromise={commentsPromise} />
+                  <CommentListServer statePromise={statePromise} />
                 </Suspense>
               </div>
             }
@@ -82,7 +102,6 @@ export async function PostPage({ children, params }: PostPageProps) {
           />
         </JustPostedCommentsProvider>
       </article>
-      {children}
     </PageContainer>
   );
 }

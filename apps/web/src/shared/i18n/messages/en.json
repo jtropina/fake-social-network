@@ -23,7 +23,11 @@
   "Post": {
     "tabsLabel": "Post sections",
     "postTab": "Post",
-    "commentsTab": "Comments"
+    "commentsTab": "Comments",
+    "postNotLoaded": {
+      "title": "Couldn’t load the post",
+      "text": "Something went wrong on our side. Please try again."
+    }
   },
   "Error": {
     "homeLink": "Go to all posts",

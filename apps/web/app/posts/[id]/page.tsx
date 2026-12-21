@@ -1,3 +1,1 @@
-export default function Page() {
-  return null;
-}
+export { PostTabContent as default } from "@/_pages/post";
