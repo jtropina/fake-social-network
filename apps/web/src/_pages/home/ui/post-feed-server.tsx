@@ -15,7 +15,7 @@ type PostFeedServerProps = {
  * - A failed request shows a placeholder with a retry, not an empty feed.
  */
 export async function PostFeedServer({ excludeAuthorId }: PostFeedServerProps) {
-  const { queryKey, initialPageParam } = postQueries.feed(excludeAuthorId);
+  const { queryKey, initialPageParam } = postQueries.getPosts(excludeAuthorId);
   const firstPage = await fetchPostsPage({
     page: initialPageParam,
     pageSize: POSTS_PAGE_SIZE,

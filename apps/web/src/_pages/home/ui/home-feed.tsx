@@ -19,7 +19,7 @@ export function HomeFeed({ excludeAuthorId }: { excludeAuthorId: number }) {
     isFetchingNextPage,
     isFetchNextPageError,
     fetchNextPage,
-  } = useSuspenseInfiniteQuery(postQueries.feed(excludeAuthorId));
+  } = useSuspenseInfiniteQuery(postQueries.getPosts(excludeAuthorId));
 
   const loadMorePosts = useCallback(() => {
     void fetchNextPage();

@@ -15,7 +15,7 @@ const POSTS_FEED_GC_TIME_MS = 10 * 60 * 1000;
  * (the server puts the first page into the cache under the same key)
  */
 export const postQueries = {
-  feed: (excludeAuthorId?: number) =>
+  getPosts: (excludeAuthorId?: number) =>
     infiniteQueryOptions({
       queryKey: [...POSTS_KEY, "feed", { excludeAuthorId }] as const,
       queryFn: ({ pageParam, signal }) =>
