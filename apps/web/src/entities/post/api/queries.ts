@@ -12,7 +12,7 @@ const POSTS_FEED_GC_TIME_MS = 10 * 60 * 1000;
 
 /**
  * Query keys and options of posts, the same on the server and in the browser
- * (the server passes its own queryFn when it prefetches)
+ * (the server puts the first page into the cache under the same key)
  */
 export const postQueries = {
   feed: (excludeAuthorId?: number) =>

@@ -14,7 +14,11 @@
   },
   "Home": {
     "heading": "Posts",
-    "emptyState": "No posts yet."
+    "emptyState": "No posts yet.",
+    "apiError": {
+      "title": "Couldn’t load posts",
+      "text": "Something went wrong on our side. Please try again."
+    }
   },
   "Post": {
     "tabsLabel": "Post sections",
